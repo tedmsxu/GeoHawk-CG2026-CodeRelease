@@ -12,7 +12,11 @@ This repository is the code release of the paper
 > Computers & Geosciences (submitted).
 
 It contains GeoHawk version 0.3.0, its test suite and tutorials, and the scripts and notebooks that
-reproduce the figures and tables of the paper.
+reproduce the figures and tables of the paper. This version is archived on Zenodo:
+DOI [10.5281/zenodo.24688803](https://doi.org/10.5281/zenodo.24688803).
+
+The synthetic GPR dataset used in Section 6 is archived separately on Zenodo:
+DOI [10.5281/zenodo.24534734](https://doi.org/10.5281/zenodo.24534734).
 
 **Software:** Linan Xu  
 **Paper:** Linan Xu, James Irving and Klaus Holliger
@@ -126,8 +130,9 @@ DOI [10.5281/zenodo.24534734](https://doi.org/10.5281/zenodo.24534734). See
 
 ## Citation
 
-If you use GeoHawk, please cite the paper above. Citation metadata for the software is in
-[`CITATION.cff`](CITATION.cff).
+If you use GeoHawk, please cite the paper above. To cite the software itself, cite this version
+(GeoHawk 0.3.0, DOI [10.5281/zenodo.24688803](https://doi.org/10.5281/zenodo.24688803)); citation
+metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## Acknowledgements
 

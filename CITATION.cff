@@ -12,8 +12,8 @@ authors:
   - given-names: Linan
     family-names: Xu
     # TODO: orcid: "https://orcid.org/XXXX-XXXX-XXXX-XXXX"
-# TODO: repository-code: "<public repository URL>"
-# TODO: doi: "<software DOI, e.g. from Zenodo>"
+repository-code: "https://github.com/tedmsxu/GeoHawk-CG2026-CodeRelease"
+doi: "10.5281/zenodo.24688803"
 abstract: >-
   GeoHawk is an open-source Python framework for automated and scalable 3D
   electromagnetic (EM) forward modeling and post-stack reverse-time migration
