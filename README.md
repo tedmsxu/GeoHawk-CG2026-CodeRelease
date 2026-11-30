@@ -14,8 +14,8 @@ This repository is the code release of the paper
 It contains GeoHawk version 0.3.0, its test suite and tutorials, and the scripts and notebooks that
 reproduce the figures and tables of the paper.
 
-**Authors:** Linan Xu, James Irving and Klaus Holliger, Institute of Earth Sciences, University of
-Lausanne, Switzerland.
+**Software:** Linan Xu  
+**Paper:** Linan Xu, James Irving and Klaus Holliger
 
 ## Contents of this release
 
