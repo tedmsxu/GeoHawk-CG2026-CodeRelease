@@ -1,0 +1,27 @@
+job,node,card,run,code,medium,levels,N,rep,rc,wall_s,loop_s,peak_MiB_mine,status
+66678018,dnagpu010,"NVIDIA H100",r01_gprmax_smooth1_N400_rep1,gprmax,smooth,1,400,1,0,62.46,1.3523,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r02_gprmax_smooth2_N400_rep1,gprmax,smooth,2,400,1,0,46.02,1.3385,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r03_gprmax_random2_N400_rep1,gprmax,random,2,400,1,0,42.74,1.3363,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r04_gprmax_smooth16_N400_rep1,gprmax,smooth,16,400,1,0,49.19,1.3534,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r05_gprmax_random16_N400_rep1,gprmax,random,16,400,1,0,42.09,1.7422,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r06_gprmax_smooth256_N400_rep1,gprmax,smooth,256,400,1,0,59.95,9.1511,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r07_gprmax_random256_N400_rep1,gprmax,random,256,400,1,0,57.91,16.1176,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r08_gprmax_smooth1600_N400_rep1,gprmax,smooth,1600,400,1,0,87.69,34.3427,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r09_gprmax_random1600_N400_rep1,gprmax,random,1600,400,1,0,86.28,39.3292,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r10_geohawk_vac_array1_N400_rep1,geohawk,vac_array,1,400,1,0,26.95,1.77,3414,ok
+66678018,dnagpu010,"NVIDIA H100",r11_geohawk_smooth1600_N400_rep1,geohawk,smooth,1600,400,1,0,37.82,1.77,3414,ok
+66678018,dnagpu010,"NVIDIA H100",r12_geohawk_random1600_N400_rep1,geohawk,random,1600,400,1,0,29.86,1.77,3414,ok
+66678018,dnagpu010,"NVIDIA H100",r13_geohawk_smooth1000000_N400_rep1,geohawk,smooth,1000000,400,1,0,55.56,1.77,3414,ok
+66678018,dnagpu010,"NVIDIA H100",r14_gprmax_smooth1_N400_rep2,gprmax,smooth,1,400,2,0,43.55,1.3356,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r15_gprmax_smooth2_N400_rep2,gprmax,smooth,2,400,2,0,46.00,1.3366,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r16_gprmax_random2_N400_rep2,gprmax,random,2,400,2,0,45.50,1.3364,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r17_gprmax_smooth16_N400_rep2,gprmax,smooth,16,400,2,0,46.51,1.3541,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r18_gprmax_random16_N400_rep2,gprmax,random,16,400,2,0,42.29,1.7414,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r19_gprmax_smooth256_N400_rep2,gprmax,smooth,256,400,2,0,57.59,9.1489,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r20_gprmax_random256_N400_rep2,gprmax,random,256,400,2,0,56.86,16.1180,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r21_gprmax_smooth1600_N400_rep2,gprmax,smooth,1600,400,2,0,90.77,34.3482,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r22_gprmax_random1600_N400_rep2,gprmax,random,1600,400,2,0,82.49,39.3347,4138,ok
+66678018,dnagpu010,"NVIDIA H100",r23_geohawk_vac_array1_N400_rep2,geohawk,vac_array,1,400,2,0,26.56,1.77,3414,ok
+66678018,dnagpu010,"NVIDIA H100",r24_geohawk_smooth1600_N400_rep2,geohawk,smooth,1600,400,2,0,37.28,1.77,3414,ok
+66678018,dnagpu010,"NVIDIA H100",r25_geohawk_random1600_N400_rep2,geohawk,random,1600,400,2,0,29.43,1.77,3414,ok
+66678018,dnagpu010,"NVIDIA H100",r26_geohawk_smooth1000000_N400_rep2,geohawk,smooth,1000000,400,2,0,54.35,1.77,3414,ok

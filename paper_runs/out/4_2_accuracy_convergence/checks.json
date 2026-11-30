@@ -1,0 +1,13 @@
+{
+ "Fig. 6 lossless order 2 at 5 m (%)": 2.146275595466387,
+ "Fig. 6 lossless order 22 at 5 m (%)": 0.14393252446901356,
+ "Fig. 6 lossless order 2, max below 1 m (%)": 40.28185598121885,
+ "Fig. 6 lossless order 22, max below 1 m (%)": 33.61523813896239,
+ "Fig. 6 gprMax vs GeoHawk order 2, lossless gap (pp)": 0.009945835588603957,
+ "Fig. 6 gprMax vs GeoHawk order 2, conductive gap (pp)": 0.008873771185086143,
+ "Fig. 7a standing-wave slope": 2.0362597049777547,
+ "Fig. 7b order-2 spatial slope": 1.9661718156415373,
+ "Fig. 7b order-4 spatial slope": 3.9117610070483173,
+ "Fig. 7b order-8 spatial slope": 7.040376891349499,
+ "Fig. 7b temporal error floor": 5.349447505497014e-08
+}

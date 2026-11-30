@@ -1,0 +1,29 @@
+{
+  "T0_ns": 5.603885940001125,
+  "wall_s": {
+    "o4_point_taper": 267.41216826438904,
+    "o22_point_taper": 750.0168097019196,
+    "o4_gauss_taper": 441.7480261325836
+  },
+  "streak_fraction": {
+    "o4_point_taper": 0.10354121861019773,
+    "o22_point_taper": 0.14686606838307847,
+    "o4_gauss_taper": 0.01910057377573872
+  },
+  "gpu": [
+    [
+      "Quadro RTX 8000",
+      48.3
+    ]
+  ],
+  "streak_fraction_paper": {
+    "o4_point_taper": 0.10078513234685083,
+    "o22_point_taper": 0.14173252190121108,
+    "o4_gauss_taper": 0.01947160310548442
+  },
+  "corr_xz_vs_paper": {
+    "o4_point_taper": 0.99407396107841,
+    "o22_point_taper": 0.9926517519304051,
+    "o4_gauss_taper": 0.9999040528326959
+  }
+}

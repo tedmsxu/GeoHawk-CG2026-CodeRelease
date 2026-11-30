@@ -1,0 +1,13 @@
+# The tutorials of this folder, one row per tutorial: the .py source (its executed notebook, the .ipynb
+# of the same name, sits next to it). Every tutorial file of the folder must have its row, and every row
+# its file: tests/mother_repo_tests/simulations/test_tutorials_t1.py checks both
+# ways, and a GeoHawk release ships a tutorial only if it has a row here.
+#   file          the tutorial's .py file name, in this folder
+#   distribution  the GeoHawk distribution (installable package) the tutorial belongs to: it needs only
+#                 that package and the packages it depends on
+#   dimension     2 or 3; must agree with the tutorial's own TUTORIAL_DIMENSION (none written = 2)
+#   why           optional, may be left out (empty): why the row names a distribution other than the
+#                 single smallest one that holds everything the tutorial imports; a reviewer reads each
+file	distribution	dimension	why
+forward.py	geohawk-elastic	2
+poststack_rtm.py	geohawk-elastic	2

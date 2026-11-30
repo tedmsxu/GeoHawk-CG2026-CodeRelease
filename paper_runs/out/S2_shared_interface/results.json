@@ -1,0 +1,12 @@
+{
+  "maxwell": {
+    "peak_cell": 25.769667587767895,
+    "depth_below_receivers_cells": 19.769667587767895,
+    "depth_below_receivers_m": 0.3953933517553579
+  },
+  "telegrapher": {
+    "peak_cell": 25.957509130624725,
+    "depth_below_receivers_cells": 19.957509130624725,
+    "depth_below_receivers_m": 0.3991501826124945
+  }
+}

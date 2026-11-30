@@ -1,0 +1,32 @@
+GeoHawk
+Copyright (C) 2025-2026 Linan Xu
+
+GeoHawk is free software, licensed under the GNU Affero General Public License,
+version 3 or (at your option) any later version (SPDX: AGPL-3.0-or-later).
+The full licence text is in the file LICENSE in this directory.
+
+What this means, in plain English (a reading aid only; the LICENSE text is
+what legally applies):
+
+  * You may use GeoHawk for any purpose, study how it works, change it, and
+    share it -- original or changed -- with others.
+
+  * If you give copies of GeoHawk (or of a changed version) to other people,
+    you must give them the same freedoms: the copies stay under the AGPL, and
+    the recipients must be able to get the complete source code.
+
+  * If you change GeoHawk and let other people use your changed version over a
+    network -- for example as a web service, a shared computing portal or a
+    cloud workflow -- you must offer those users the source code of your
+    changed version. This is the one point where the AGPL goes further than
+    the ordinary GPL.
+
+  * Simply running GeoHawk yourself, for your own research or teaching,
+    places no obligation on you.
+
+  * GeoHawk comes with NO WARRANTY, to the extent permitted by law. See
+    sections 15 and 16 of the LICENSE.
+
+Each source file carries the line
+    SPDX-License-Identifier: AGPL-3.0-or-later
+followed by the standard notice of the GNU Affero General Public License.

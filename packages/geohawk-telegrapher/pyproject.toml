@@ -1,0 +1,30 @@
+# Generated from this snapshot ownership and dependency plan; P2 source installation.
+# The skeleton version is retained; this is not the P3 publication pipeline.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geohawk-telegrapher"
+version = "0.3.0"
+description = "A Python package for signal processing, simulation, migration and FWI."
+requires-python = ">=3.10"
+authors = [{"name" = "Dr. Linan XU", "email" = "geohorst.openscience@gmail.com"}]
+classifiers = ["License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)", "Programming Language :: Python :: 3"]
+dependencies = ["geohawk-core", "numpy>=1.20.0", "tqdm", "devito==4.8.21", "pytest", "pytest-xdist"]
+license = {"file" = "LICENSE"}
+
+[project.optional-dependencies]
+"tutorials" = ["matplotlib>=3.3.0", "scipy>=1.7.0", "ipykernel", "nbclient", "nbformat"]
+"nvidia" = ["devito[nvidia]==4.8.21"]
+
+[project.scripts]
+"GH_telegrapher_devito" = "GeoHawk.simulations.telegrapher.forward:main"
+
+[tool.setuptools]
+license-files = ["LICENSE", "NOTICE", "COPYRIGHT"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["GeoHawk*"]
+namespaces = true

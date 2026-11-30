@@ -1,0 +1,28 @@
+{
+  "n_traces": 13225,
+  "T0_ns": 5.603885940001125,
+  "direct_wave_residual": 5.575864787583284e-06,
+  "wall_s": 458.11431217193604,
+  "operator_s": 313.7,
+  "gpu": [
+    [
+      "NVIDIA A100-PCIE-40GB",
+      42.9
+    ]
+  ],
+  "event_depths_m": {
+    "xz ground surface at 55 m": 5.0,
+    "xz cavity roof at 38 m": 12.0,
+    "xz cavity floor at 40 m": 15.3,
+    "xz deep reflector at 55 m": 22.5,
+    "yz ground surface at 55 m": 5.0,
+    "yz cavity roof at 28 m": 11.8,
+    "yz cavity floor at 30 m": 14.600000000000001,
+    "yz deep reflector at 55 m": 22.6
+  },
+  "deep_reflector_paper_image_m": 22.5,
+  "corr_xz_vs_paper": 0.9999088254337852,
+  "corr_yz_vs_paper": 0.9999001187939789,
+  "streak_fraction": 0.033460509477085565,
+  "streak_fraction_paper": 0.03362183822611648
+}

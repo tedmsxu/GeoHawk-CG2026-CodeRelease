@@ -1,0 +1,27 @@
+job,node,card,run,code,medium,levels,N,rep,rc,wall_s,loop_s,peak_MiB_mine,status
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r01_gprmax_smooth1_N400_rep1,gprmax,smooth,1,400,1,0,56.12,2.0391,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r02_gprmax_smooth2_N400_rep1,gprmax,smooth,2,400,1,0,34.89,2.0277,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r03_gprmax_random2_N400_rep1,gprmax,random,2,400,1,0,31.10,2.0279,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r04_gprmax_smooth16_N400_rep1,gprmax,smooth,16,400,1,0,35.40,2.1866,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r05_gprmax_random16_N400_rep1,gprmax,random,16,400,1,0,32.73,2.8846,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r06_gprmax_smooth256_N400_rep1,gprmax,smooth,256,400,1,0,52.10,15.6136,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r07_gprmax_random256_N400_rep1,gprmax,random,256,400,1,0,57.48,27.7455,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r08_gprmax_smooth1600_N400_rep1,gprmax,smooth,1600,400,1,0,103.18,63.5924,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r09_gprmax_random1600_N400_rep1,gprmax,random,1600,400,1,0,102.79,70.8419,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r10_geohawk_vac_array1_N400_rep1,geohawk,vac_array,1,400,1,0,51.88,2.34,3312,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r11_geohawk_smooth1600_N400_rep1,geohawk,smooth,1600,400,1,0,31.00,2.34,3312,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r12_geohawk_random1600_N400_rep1,geohawk,random,1600,400,1,0,24.60,2.33,3312,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r13_geohawk_smooth1000000_N400_rep1,geohawk,smooth,1000000,400,1,0,40.74,2.34,3312,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r14_gprmax_smooth1_N400_rep2,gprmax,smooth,1,400,2,0,31.56,2.0189,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r15_gprmax_smooth2_N400_rep2,gprmax,smooth,2,400,2,0,34.25,2.0230,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r16_gprmax_random2_N400_rep2,gprmax,random,2,400,2,0,31.52,2.0240,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r17_gprmax_smooth16_N400_rep2,gprmax,smooth,16,400,2,0,35.34,2.1853,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r18_gprmax_random16_N400_rep2,gprmax,random,16,400,2,0,33.15,2.9001,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r19_gprmax_smooth256_N400_rep2,gprmax,smooth,256,400,2,0,51.41,15.6560,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r20_gprmax_random256_N400_rep2,gprmax,random,256,400,2,0,57.42,27.7354,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r21_gprmax_smooth1600_N400_rep2,gprmax,smooth,1600,400,2,0,103.15,63.5899,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r22_gprmax_random1600_N400_rep2,gprmax,random,1600,400,2,0,102.89,70.8818,4036,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r23_geohawk_vac_array1_N400_rep2,geohawk,vac_array,1,400,2,0,24.00,2.34,3312,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r24_geohawk_smooth1600_N400_rep2,geohawk,smooth,1600,400,2,0,31.75,2.31,3312,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r25_geohawk_random1600_N400_rep2,geohawk,random,1600,400,2,0,24.56,2.31,3312,ok
+66678016,dnagpu006,"NVIDIA A100-PCIE-40GB",r26_geohawk_smooth1000000_N400_rep2,geohawk,smooth,1000000,400,2,0,40.84,2.33,3312,ok

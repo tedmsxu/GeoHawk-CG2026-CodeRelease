@@ -1,0 +1,62 @@
+Operator `CPMLtype3` generated in 8.64 s
+  * lowering.Clusters: 5.44 s (63.1 %)
+     * specializing.Clusters: 4.26 s (49.4 %)
+        * fuse: 3.56 s (41.3 %)
+  * lowering.IET: 2.16 s (25.1 %)
+Flops reduction after symbolic optimization: [892 --> 496]
+Operator `CPMLtype3` jit-compiled `/tmp/66677747/t3_cpml_type3_1_x623fq9l/devito-jitcache-uid183565/4e8f32cc307eea49ee7e379f76370c75c10a5415.cpp` in 4.47 s with `NvidiaCompiler`
+Operator `CPMLtype3` ran in 37.77 s
+Global performance: [OI=0.01, 339.81 GFlops/s, 2.40 GPts/s]
+Global performance <w/o setup>: [35.24 s, 2.57 GPts/s]
+Local performance:
+  * section0 ran in 1.05 s [OI=0.01, 184.30 GFlops/s]
+  * section1 ran in 13.09 s [OI=1.27, 455.85 GFlops/s, 6.91 GPts/s]
+  * section2 ran in 2.29 s [OI=0.01, 157.62 GFlops/s, 4.69 GPts/s]
+  * section3 ran in 14.70 s [OI=1.13, 387.27 GFlops/s, 6.15 GPts/s]
+  * section4 ran in 1.19 s [OI=0.01, 71.96 GFlops/s, 9.00 GPts/s]
+  * section5 ran in 2.95 s [OI=0.38, 184.18 GFlops/s, 30.70 GPts/s]
+Performance[mode=advanced] arguments: {'deviceid': -1, 'devicerm': 1, 'pthreads': 0}
+NUMA: nodes visible = 0, interleave = off, reason = device backend (nvidiaX), host page placement moot
+MaterialGrid initialized with shape: (512, 512, 512)
+MaterialGrid spacing: (0.05, 0.05, 0.05)
+MaterialGrid origin: (0.0, 0.0, 0.0)
+PMLParams attribute 'width' set to 10.
+PMLParams attribute 'faces' set to ('x-', 'x+', 'y-', 'y+', 'z-', 'z+').
+PMLParams attribute 'R_0' set to 0.0001.
+PMLParams attribute 'power' set to 2.5.
+PMLParams attribute 'a_max' set to 1000000000.0.
+PMLParams attribute 'n' set to 1.0.
+PMLParams attribute 'kappa_max' set to 7.0.
+PMLParams attribute 'kappa_power' set to 2.5.
+PMLParams attribute 'QC_damp_profile' set to False.
+PMLParams initialized with width=10, faces=('x-', 'x+', 'y-', 'y+', 'z-', 'z+'), R_0=0.0001, power=2.5, a_max=1000000000.0, n=1.0, kappa_max=7.0, kappa_power=2.5
+Requested simulation precision: <class 'numpy.float32'>
+Grid spacings (m): (0.05, 0.05, 0.05)
+Maximum wave speed in model (m/s): 3.00e+08
+FD space order: 4  (CFL order factor Σ|c_m| = 1.1667; dt_max already divided by it)
+FDTD stability condition satisfied. dt = 4.0000e-11 <= dt_max = 8.2536e-11 s
+Padding Grid with PML width=10 on faces=('x-', 'x+', 'y-', 'y+', 'z-', 'z+')...
+Original shape: (512, 512, 512), spacing: (0.05, 0.05, 0.05)
+Padded shape: (532, 532, 532), spacing: (0.05, 0.05, 0.05)
+Padded origin: (-0.5, -0.5, -0.5)
+Padding MaterialGrid with PML width=10 on faces=('x-', 'x+', 'y-', 'y+', 'z-', 'z+')...
+Original shape: epsilon=(512, 512, 512), mu=(512, 512, 512), sigma=(512, 512, 512)
+Padded shape: (532, 532, 532) (epsilon=(532, 532, 532), mu=(532, 532, 532), sigma=(532, 532, 532))
+Padded origin: (-0.5, -0.5, -0.5)
+Adjusting MultiComponent locations for PML width=10 on faces=('x-', 'x+', 'y-', 'y+', 'z-', 'z+')...
+MultiComponent origin adjusted for PML padding. New origin: (-0.5, -0.5, -0.5)
+Grid resolution OK: 24.0 points per wavelength at the source's -20 dB f_max = 2.500e+08 Hz (need >= 5 for order 4).
+Validating simulation inputs...
+All origins match successfully: (-0.5, -0.5, -0.5)
+Grid and MaterialGrid spacing match successfully: (0.05, 0.05, 0.05)
+Grid and MaterialGrid shape match successfully: (532, 532, 532)
+All time steps (dt) match successfully: 4e-11
+All time steps (nt) match successfully: 600
+Provided Source and/or Receivers are within the physical bounds of the Grid.
+All checked fields are NumPy arrays as required.
+All inputs validated successfully! Ready for simulation.
+Initializing 3D Devito Grid and SubDomains (type3)...
+Compiling 3D CPML (performance-type3) Operator...
+Running full simulation in RAM without wavefield recording...
+Total CPML (performance-type3) Simulation Runtime: 63.1246 s
+ARM_DONE cpml_type3

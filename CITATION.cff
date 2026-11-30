@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Citation metadata for GeoHawk (Citation File Format 1.2.0, https://citation-file-format.github.io/).
+# Cite the software itself; the software paper will be added as preferred-citation when published.
+cff-version: 1.2.0
+message: "If you use GeoHawk in your work, please cite it using the metadata below."
+type: software
+title: GeoHawk
+version: 0.3.0
+date-released: "2026-10-28"
+license: AGPL-3.0-or-later
+authors:
+  - given-names: Linan
+    family-names: Xu
+    # TODO: orcid: "https://orcid.org/XXXX-XXXX-XXXX-XXXX"
+# TODO: repository-code: "<public repository URL>"
+# TODO: doi: "<software DOI, e.g. from Zenodo>"
+abstract: >-
+  GeoHawk is an open-source Python framework for automated and scalable 3D
+  electromagnetic (EM) forward modeling and post-stack reverse-time migration
+  (RTM) for ground-penetrating radar (GPR), generated with the Devito DSL. This
+  release contains the Maxwell solver documented in the accompanying paper and
+  the telegrapher, constant-density acoustic and isotropic elastic solvers that
+  share its architecture and API.
+keywords:
+  - ground-penetrating radar
+  - finite-difference time-domain
+  - reverse-time migration
+  - seismic modelling
+  - Devito
+# Software paper -- uncomment and complete when the manuscript is accepted.
+# preferred-citation:
+#   type: article
+#   title: "TODO: title of the accepted Computers & Geosciences article"
+#   authors:
+#     - given-names: Linan
+#       family-names: Xu
+#   journal: "Computers & Geosciences"
+#   year: TODO
+#   doi: "TODO"

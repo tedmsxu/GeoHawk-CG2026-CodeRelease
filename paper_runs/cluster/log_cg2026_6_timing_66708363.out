@@ -1,0 +1,17 @@
+=== job 66708363 node dnagpu010 2026-10-30T03:08:06+01:00 GeoHawk=a6f8f0d exclusive=OverSubscribe=NO
+GPU 0: NVIDIA H100 (UUID: GPU-9cd6e0a9-dc07-50b4-5108-09135f6e8969)
+GPU 1: NVIDIA H100 (UUID: GPU-7b9617b2-cce0-1989-c3a6-04857ae0ccee)
+GPU 2: NVIDIA H100 (UUID: GPU-1839092a-7ff1-fef3-60ed-b45973d75b7e)
+GPU 3: NVIDIA H100 (UUID: GPU-ebd778cd-89e4-7b18-6cbf-a5c303d3d337)
+66708363 lxu1 RUNNING
+cc3cacd898a460d103f541c43b36e130  6_glacier_timing.py
+008569670952c8886ad0129663aadaba  6_glacier_common.py
+=== run1_cold 2026-10-30T03:08:08+01:00  cache files before: 0
+Simulating & Streaming Wavefield:   0%|          | 0/1 [00:00<?, ?it/s]Operator `MaxwellPoststackRTM` ran in 193.38 s
+TIMING {"tag": "run1_cold", "config": "best", "operator_s": 193.38, "poststack_s": 360.0798137187958, "process_s": 436.5159752368927, "prepare_s": 54.78752779960632, "gpu": "NVIDIA H100, GPU-9cd6e0a9-dc07-50b4-5108-09135f6e8969\nNVIDIA H100, GPU-7b9617b2-cce0-1989-c3a6-04857ae0ccee\nNVIDIA H100, GPU-1839092a-7ff1-fef3-60ed-b45973d75b7e\nNVIDIA H100, GPU-ebd778cd-89e4-7b18-6cbf-a5c303d3d337", "T0_ns": 5.603885940001125, "image_abs_max": 2790.7470703125, "devito_cache": "/scratch/lxu1/cg2026_repro/jitcache_66708363"}
+  run1_cold process wall 437.91 s, max RSS 15736604 kB
+=== run2_warm 2026-10-30T03:15:26+01:00  cache files before: 1
+Simulating & Streaming Wavefield:   0%|          | 0/1 [00:00<?, ?it/s]Operator `MaxwellPoststackRTM` ran in 193.45 s
+TIMING {"tag": "run2_warm", "config": "best", "operator_s": 193.45, "poststack_s": 335.3180658817291, "process_s": 369.4027328491211, "prepare_s": 24.303096532821655, "gpu": "NVIDIA H100, GPU-9cd6e0a9-dc07-50b4-5108-09135f6e8969\nNVIDIA H100, GPU-7b9617b2-cce0-1989-c3a6-04857ae0ccee\nNVIDIA H100, GPU-1839092a-7ff1-fef3-60ed-b45973d75b7e\nNVIDIA H100, GPU-ebd778cd-89e4-7b18-6cbf-a5c303d3d337", "T0_ns": 5.603885940001125, "image_abs_max": 2790.7470703125, "devito_cache": "/scratch/lxu1/cg2026_repro/jitcache_66708363"}
+  run2_warm process wall 370.59 s, max RSS 15745620 kB
+CG2026_6_TIMING_DONE 2026-10-30T03:21:37+01:00

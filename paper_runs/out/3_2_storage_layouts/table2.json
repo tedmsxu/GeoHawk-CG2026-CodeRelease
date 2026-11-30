@@ -1,0 +1,97 @@
+{
+  "runs": [
+    {
+      "pde": "cpml_type1",
+      "rep": 1,
+      "loop_s": 39.2,
+      "gpts_s": 2.31,
+      "peak_mib": 16992,
+      "peak_gb": 17.817403392,
+      "wall_s": 101.72123622894287
+    },
+    {
+      "pde": "cpml_type2",
+      "rep": 1,
+      "loop_s": 36.13,
+      "gpts_s": 2.51,
+      "peak_mib": 10296,
+      "peak_gb": 10.796138496,
+      "wall_s": 79.11553025245667
+    },
+    {
+      "pde": "cpml_type3",
+      "rep": 1,
+      "loop_s": 35.24,
+      "gpts_s": 2.57,
+      "peak_mib": 6696,
+      "peak_gb": 7.021264896,
+      "wall_s": 73.95333337783813
+    },
+    {
+      "pde": "cpml_type1",
+      "rep": 2,
+      "loop_s": 39.19,
+      "gpts_s": 2.31,
+      "peak_mib": 16992,
+      "peak_gb": 17.817403392,
+      "wall_s": 87.81186079978943
+    },
+    {
+      "pde": "cpml_type2",
+      "rep": 2,
+      "loop_s": 36.13,
+      "gpts_s": 2.51,
+      "peak_mib": 10296,
+      "peak_gb": 10.796138496,
+      "wall_s": 77.31641793251038
+    },
+    {
+      "pde": "cpml_type3",
+      "rep": 2,
+      "loop_s": 35.24,
+      "gpts_s": 2.57,
+      "peak_mib": 6696,
+      "peak_gb": 7.021264896,
+      "wall_s": 74.74989485740662
+    }
+  ],
+  "table": {
+    "cpml_type1": {
+      "peak_gb": 17.817403392,
+      "gpts_s": 2.31,
+      "gpts_s_runs": [
+        2.31,
+        2.31
+      ],
+      "peak_mib_runs": [
+        16992,
+        16992
+      ]
+    },
+    "cpml_type2": {
+      "peak_gb": 10.796138496,
+      "gpts_s": 2.51,
+      "gpts_s_runs": [
+        2.51,
+        2.51
+      ],
+      "peak_mib_runs": [
+        10296,
+        10296
+      ]
+    },
+    "cpml_type3": {
+      "peak_gb": 7.021264896,
+      "gpts_s": 2.57,
+      "gpts_s_runs": [
+        2.57,
+        2.57
+      ],
+      "peak_mib_runs": [
+        6696,
+        6696
+      ]
+    }
+  },
+  "gpu": "Quadro RTX 8000, GPU-c812640a-73ae-2d0e-3300-cd90e1e9d593\nQuadro RTX 8000, GPU-e0b9b417-1f6a-a2c5-7dbf-4eedaee349ca"
+}

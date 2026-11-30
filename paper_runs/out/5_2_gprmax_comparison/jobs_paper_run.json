@@ -1,0 +1,38 @@
+[
+  {
+    "key": "rtx",
+    "mode": "material",
+    "job": "66678014",
+    "results": "/scratch/lxu1/cg2026_repro/5_2/fig11/rtx/job_66678014"
+  },
+  {
+    "key": "rtx",
+    "mode": "size",
+    "job": "66678015",
+    "results": "/scratch/lxu1/cg2026_repro/5_2/fig12/rtx/job_66678015"
+  },
+  {
+    "key": "a100",
+    "mode": "material",
+    "job": "66678016",
+    "results": "/scratch/lxu1/cg2026_repro/5_2/fig11/a100/job_66678016"
+  },
+  {
+    "key": "a100",
+    "mode": "size",
+    "job": "66678017",
+    "results": "/scratch/lxu1/cg2026_repro/5_2/fig12/a100/job_66678017"
+  },
+  {
+    "key": "h100",
+    "mode": "material",
+    "job": "66678018",
+    "results": "/scratch/lxu1/cg2026_repro/5_2/fig11/h100/job_66678018"
+  },
+  {
+    "key": "h100",
+    "mode": "size",
+    "job": "66678019",
+    "results": "/scratch/lxu1/cg2026_repro/5_2/fig12/h100/job_66678019"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "midpoint_identity": {
+    "dt": {
+      "at t": 0.01879743731248226,
+      "at t+delta/2": 5.074619493482414e-05,
+      "at t+delta": 0.018797437312481145
+    },
+    "dt/2": {
+      "at t": 0.009399016970635334,
+      "at t+delta/2": 1.2686167776905453e-05,
+      "at t+delta": 0.009399016970634918
+    }
+  },
+  "midpoint_error_ratio": 4.000120117219725,
+  "code_to_code_fit": {
+    "lossless": {
+      "shift_samples": -0.24999555003438467,
+      "scale": 20.001418690016603,
+      "one_over_dx": 20.0
+    },
+    "conductive": {
+      "shift_samples": -0.24998822792571887,
+      "scale": 20.00126470495668,
+      "one_over_dx": 20.0
+    }
+  }
+}
