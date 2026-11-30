@@ -1,8 +1,11 @@
 # `GeoHawk.simulations.common`
 
-Code shared by several engines, one module per capability.
+Code shared by the engines.
 
-`capabilities.py` assembles each engine class from the capability modules that exist.
-
-`engine_registry.py` says which of the seven engines are installed and loads one engine module by name
-(`engine_module('maxwell', 'forward')`); the cross-engine tests use it to skip, by name, the engines that are absent.
+| File | Contents |
+|---|---|
+| `capabilities.py` | assembles each engine class from the method modules present in this release |
+| `engine_registry.py` | says which engines are installed and loads an engine module by name (`engine_module('maxwell', 'forward')`); the tests use it to skip, by name, engines that are absent |
+| `forward_utils.py` | what a forward run stores so that its wavefield can be rebuilt backwards in time |
+| `wavefield_reconstruction.py`, `adjoint.py` | shared reverse-time machinery, imported by the modules above; the engine methods built on it (wavefield reconstruction, adjoint propagation) are not part of this release |
+| `poststack_rtm.py` | post-stack RTM helpers shared by the engines |

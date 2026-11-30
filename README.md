@@ -35,26 +35,26 @@ same methods (`forward_propagation`, `poststack_rtm`).
 | Folder | Contents |
 |---|---|
 | `packages/` | the library, as five installable parts: `geohawk-core` and one part per engine; each part carries its tests, and each engine part its tutorials |
-| [`paper_runs/`](paper_runs/README.md) | one script and executed notebook per section of the paper |
+| [`paper_runs/`](paper_runs/README.md) | scripts and executed notebooks that reproduce the figures and tables of the paper |
 | [`tutorials/`](tutorials/README.md) | how the tutorials are organised, and the tool that regenerates their notebooks |
 | [`environment/`](environment/README.md) | the exact software environment of the paper's results (lock files) |
 
 ## Installation
 
-Tested with Python 3.11 and Devito 4.8.21 on Linux.
+Tested with Python 3.11 and Devito 4.8.21 on Linux. Run these commands from the top folder of this
+repository:
 
 ```bash
 conda create -n geohawk python=3.11 -y
 conda activate geohawk
-cd <this folder>
 pip install "./packages/geohawk-acoustic[tutorials]" "./packages/geohawk-core[hpc]" "./packages/geohawk-elastic[tutorials]" "./packages/geohawk-maxwell[dev,tutorials]" "./packages/geohawk-telegrapher[tutorials]"
 ```
 
 Install the five parts together, with one `pip install` command as above: they depend on each other,
 and pip then takes those dependencies from this folder.
 
-GeoHawk requires exactly Devito 4.8.21 (the parts pin `devito==4.8.21`). Devito 4.8.22 changed how
-staggered sources are injected, and with newer releases the simulations crash or give wrong results.
+This release is validated with Devito 4.8.21 and pins that version (`devito==4.8.21`). Devito 4.8.22
+changed how staggered sources are injected; GeoHawk 0.3.0 has not been adapted to that change.
 
 The scripts in `paper_runs/` need a few more packages:
 
@@ -112,8 +112,9 @@ set `GEOHAWK_TUTORIAL_DEVICE=cpu` (or `gpu`) to choose.
 
 ## MPI
 
-- Install an MPI library that provides `mpirun` (for example Open MPI), then run the `pip install`
-  command above; the `[hpc]` option of `geohawk-core` builds `mpi4py` against that library.
+- Install an MPI library that provides `mpirun` (for example Open MPI) before running the `pip install`
+  command above; the `[hpc]` option of `geohawk-core` installs `mpi4py`. Before an MPI run, check that
+  `mpi4py` uses your MPI library: `python -c "from mpi4py import MPI; print(MPI.Get_library_version())"`.
 - Devito splits the grid over the MPI ranks only when `DEVITO_MPI` is set, for example
   `DEVITO_MPI=1 mpirun -n 2 python your_script.py`.
 
