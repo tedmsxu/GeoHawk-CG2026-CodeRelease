@@ -6,17 +6,18 @@ GeoHawk is a Python library for wave-equation modelling and imaging built on [De
 
 ## Contents of this release
 
-- Maxwell 3-D / 2-D TM (GPR): forward modelling, post-stack RTM
-- Telegrapher equation: forward modelling, post-stack RTM
-- Constant-density acoustic: forward modelling, post-stack RTM
-- Isotropic elastic: forward modelling, post-stack RTM
-- Citation (required)
-- Core: containers, wavelets, MPI and Devito utilities
-- Scripts that reproduce the CG2026 paper (paper_runs/)
-- Test suite (required)
-- Contributing guide and CLA
-- Pinned environment
-- Tutorials (Jupytext scripts with their notebooks)
+All four engines support forward modelling and post-stack reverse-time migration (RTM).
+
+- **Maxwell** models ground-penetrating radar (GPR) in 3-D or in 2-D transverse magnetic (TM) mode.
+- **Telegrapher** solves the telegrapher equation.
+- **Acoustic** models wave propagation in constant-density media.
+- **Elastic** models wave propagation in isotropic elastic media.
+
+The engines share containers, wavelets, and utilities for MPI and Devito.
+
+- Reproduce the CG2026 paper with the [paper scripts and notebooks](paper_runs/README.md) and the [pinned environment](environment/).
+- Explore the [tutorials](tutorials/README.md) as Jupytext scripts or executed notebooks, and run the [test suite](#running-the-tests).
+- Cite the software using the [citation metadata](CITATION.cff). Contributors can consult the [contributing guide](CONTRIBUTING.md) and [Contributor License Agreement](CLA.md).
 
 ## Installation
 
