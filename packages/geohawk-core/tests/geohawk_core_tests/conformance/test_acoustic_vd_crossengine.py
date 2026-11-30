@@ -54,8 +54,7 @@ import pytest
 import devito  # noqa: F401  # devito precondition, formerly via GeoHawk.testing.tinycase (maxwell)
 from GeoHawk.testing.conformance import engine_marks, lazy_engine_module
 
-# Install matrix M0 (architect ruling CLAUDE_R0_PLACEMENT section 20): this file ships with geohawk-core, and core
-# alone holds NO wave-equation engine. Every check here runs BOTH the variable-density acoustic engine and the
+# These tests ship with geohawk-core. Wave-equation engines are installed separately. Every check here runs BOTH the variable-density acoustic engine and the
 # isotropic elastic engine (the elastic run with vs = 0 is the reference), so neither engine is imported when the
 # file is read: AV and EL are "lazy" handles that import the engine module the first time a name of it is used,
 # i.e. inside a test. Each test carries the conformance_engine mark naming both engines (engine_marks, from the

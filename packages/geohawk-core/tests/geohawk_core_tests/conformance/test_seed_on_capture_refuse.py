@@ -48,7 +48,6 @@ from GeoHawk.containers import (
     AcquisitionPhysicalSpace, BoundaryBandParams, CheckpointParams, PlaneWaveInjection, PMLParams)
 from GeoHawk.testing.conformance import conformance_params, lazy_engine_module, requires_engines
 
-# WHY THE ENGINES ARE NOT IMPORTED HERE (CORE-TESTS-M0, architect ruling CLAUDE_R0_PLACEMENT section 20).
 # This file ships with geohawk-core, the part every GeoHawk installation has, because it checks one rule (a seed
 # with a capture is refused) on four engines: Maxwell, telegrapher, isotropic elastic and VTI elastic; any of them
 # may be absent from an installation. The file used to skip ITSELF as a whole when Maxwell was absent

@@ -39,7 +39,6 @@ import devito  # noqa: F401  # devito precondition, formerly via GeoHawk.testing
 from GeoHawk.testing.em_tinycase import EPS0, MU0, ricker
 from GeoHawk.testing.conformance import conformance_params, lazy_engine_module, requires_engines
 
-# WHY THE ENGINES ARE NOT IMPORTED HERE (CORE-TESTS-M0, architect ruling CLAUDE_R0_PLACEMENT section 20).
 # This file ships with geohawk-core, the part every GeoHawk installation has, because it checks one rule (the
 # poststack image is the snapshot at step nt, whatever else is requested) on four engines: constant-density
 # acoustic, variable-density acoustic, telegrapher and isotropic elastic; any of them may be absent from an

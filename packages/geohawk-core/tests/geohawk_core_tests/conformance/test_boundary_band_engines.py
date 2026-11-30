@@ -44,8 +44,7 @@ import devito  # noqa: F401  # devito precondition, formerly via GeoHawk.testing
 from GeoHawk.containers import BoundaryBandParams
 from GeoHawk.testing.conformance import lazy_engine_module, requires_engines
 
-# Install matrix M0 (architect ruling CLAUDE_R0_PLACEMENT section 20): this file ships with geohawk-core, and core
-# alone holds NO wave-equation engine. The band-store checks below run three engines (constant-density acoustic,
+# These tests ship with geohawk-core. Wave-equation engines are installed separately. The band-store checks below run three engines (constant-density acoustic,
 # variable-density acoustic, telegrapher), and several checks need none at all (the container and the band-seed
 # helpers live in core). So no engine is imported when the file is read: AC, AV and TG are "lazy" handles that
 # import the engine module the first time a name of it is used, i.e. inside a test. Each check that runs an engine

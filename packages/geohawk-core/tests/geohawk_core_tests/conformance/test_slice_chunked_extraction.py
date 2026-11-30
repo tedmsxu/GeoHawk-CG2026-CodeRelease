@@ -12,7 +12,6 @@ import numpy as np
 import pytest
 from GeoHawk.testing.conformance import lazy_engine_module, requires_engines
 
-# WHY THE ENGINES ARE NOT IMPORTED HERE (CORE-TESTS-M0, architect ruling CLAUDE_R0_PLACEMENT section 20).
 # This file ships with geohawk-core, the part every GeoHawk installation has, because the chunked slice writer is
 # one contract for four engines: Maxwell (the first four gates) and isotropic elastic, telegrapher and
 # constant-density acoustic (the last gate). Any engine may be absent from an installation, so no engine is

@@ -48,9 +48,7 @@ import numpy as np
 import pytest
 from GeoHawk.testing.conformance import engine_module_or_skip
 
-# Where this file lives: every case here builds the Maxwell engine (MD), so the file ships with the Maxwell
-# part, geohawk-maxwell (moved from geohawk-core's tests, CORE-TESTS-M0, architect ruling CLAUDE_R0_PLACEMENT
-# section 20: a test goes to the lowest part that holds everything all of its cases need).
+# These tests ship with geohawk-maxwell because every case builds the Maxwell engine.
 from GeoHawk.testing.tinycase import MD, EPS0, MU0, ricker
 
 PEC_PAIR = 1e-11           # PEC box mirror pair equality (measured ~1e-15, fp64)
@@ -105,9 +103,7 @@ def test_pecparams_lives_with_the_maxwell_engine_and_the_engine_refuses_foreign_
     import GeoHawk.containers as Cn
     assert not hasattr(Cn, 'PECParams') and 'PECParams' not in Cn.__all__
     assert 'PECParams' in MD.__all__ and MD.PECParams.__module__ == MD.__name__
-    # The foreign boundary class comes from the variable-density acoustic engine, a separate installable part
-    # (geohawk-acoustic-vd). This file ships with geohawk-maxwell (architect ruling CLAUDE_R0_PLACEMENT section 20,
-    # install matrix M0), where that part may be absent: then this one case is skipped, and the reason names it.
+    # This case also needs geohawk-acoustic-vd for its boundary class. Skip it if that package is absent.
     RigidWallParams = engine_module_or_skip('acoustic_vd', 'forward').RigidWallParams
     g, m = _gm()
     with pytest.raises(TypeError, match="PMLParams and PECParams"):

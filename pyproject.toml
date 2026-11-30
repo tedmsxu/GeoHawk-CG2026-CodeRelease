@@ -59,17 +59,8 @@ GH_acoustic_devito = "GeoHawk.simulations.acoustic.forward:main"
 GH_elastic_devito = "GeoHawk.simulations.elastic_iso.forward:main"
 GH_telegrapher_devito = "GeoHawk.simulations.telegrapher.forward:main"
 
-# --- NEW CONFIGURATION SECTIONS ---
-
-# 1. This root project installs NO library code (bridge after the P2 toolbox split, architect ruling in
-# CLAUDE_R0_PLACEMENT_20261025.md section 31, until P3-a/P3-c + P3-f). Since the split the library lives in
-# twenty separately installable parts, packages/<dist>/src/GeoHawk; one setuptools project cannot install
-# one package name from twenty folders (measured: CI-RUFF-F821 part 1, REPORT option B). So the code is
-# installed part by part with `dev_planning/p2_move/dev_install.sh editable` (pip install --no-deps -e for
-# each part), and `pip install -e .` here only brings the third-party dependencies listed above and the
-# GH_* command-line programs. During the bridge that dependency list is a second copy of the truth that
-# P3-a will build (third_party_deps.toml); do not edit it here. P3-c, which removes [project] from this
-# file, must change step 1 of .github/workflows/ci.yml in the same landing, or CI goes red again.
+# The root project installs the dependencies and GH_* command-line entry points.
+# The GeoHawk modules are installed from the individual distributions under packages/.
 [tool.setuptools]
 packages = []
 # Licence texts shipped in the sdist and the wheel. COPYRIGHT is not matched by setuptools'
