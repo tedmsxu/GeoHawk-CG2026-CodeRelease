@@ -13,7 +13,7 @@ This repository is the code release of the paper
 
 It contains GeoHawk version 0.3.1, its test suite and tutorials, and the scripts and notebooks that
 reproduce the figures and tables of the paper. The numerical solvers used in the study are identical to those in this release.
-The [Zenodo record](https://doi.org/10.5281/zenodo.24688802) lists all archived versions.
+GeoHawk v0.3.1 is archived on Zenodo at [10.5281/zenodo.25525880](https://doi.org/10.5281/zenodo.25525880).
 
 The synthetic GPR dataset used in Section 6 is archived separately on Zenodo:
 DOI [10.5281/zenodo.24534734](https://doi.org/10.5281/zenodo.24534734).
@@ -130,7 +130,7 @@ DOI [10.5281/zenodo.24534734](https://doi.org/10.5281/zenodo.24534734). See
 
 ## Citation
 
-Please cite the article and GeoHawk v0.3.1. See [`CITATION.cff`](CITATION.cff) for the citation metadata.
+Please cite the article and [GeoHawk v0.3.1](https://doi.org/10.5281/zenodo.25525880). See [`CITATION.cff`](CITATION.cff) for the citation metadata.
 
 ## Acknowledgements
 

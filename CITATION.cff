@@ -13,6 +13,7 @@ authors:
     family-names: Xu
 repository-code: "https://github.com/tedmsxu/GeoHawk-CG2026-CodeRelease"
 url: "https://github.com/tedmsxu/GeoHawk-CG2026-CodeRelease/releases/tag/v0.3.1"
+doi: "10.5281/zenodo.25525880"
 abstract: >-
   GeoHawk is an open-source Python framework for automated and scalable 3D
   electromagnetic (EM) forward modeling and post-stack reverse-time migration
