@@ -1,5 +1,7 @@
 # GeoHawk (CG2026 release)
 
+**[User guide](documentation.md)** · [Tutorials](tutorials/README.md) · [Reproduce the paper](paper_runs/README.md)
+
 GeoHawk is a Python library for 3-D finite-difference time-domain (FDTD) modelling and post-stack
 reverse-time migration (RTM) of ground-penetrating radar (GPR) data, built on the
 [Devito](https://www.devitoproject.org/) domain-specific language. The solvers are written once as
