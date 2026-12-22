@@ -1,20 +1,22 @@
 # %% [markdown]
-# # Section 4.1: symmetry and dimensional consistency (Figure 5)
+# # Section 4.1: symmetry and dimensional consistency (Figure S1)
 #
-# **Reproduces:** Section 4.1 of Xu, Irving & Holliger (CG2026) and its Figure 5.
+# The archived check prints rounded reference values. See Section S3.4 for the measured residuals.
 #
-# 1. *Reflection symmetry.* A z-directed dipole at the centre of a homogeneous conductive cube
+# **Reproduces:** Section 4.1 of Xu, Irving & Holliger (CG2026) and Supplementary Section S3.4 (Figure S1).
+#
+# 1. *Reflection symmetry.* A z-directed dipole at a staggered Ez node near the centre of a homogeneous conductive cube
 #    radiates a field with exact mirror symmetries. The normalised residual
 #    max|f - S f| / max|f| of the recorded Ez slices (mirrors in x, y, z and the x-y transposition)
-#    must sit at single-precision round-off. **Paper:** no larger than 2.4e-6 in the conductive medium.
+#    must sit at single-precision round-off. **Paper:** approximately 2.43e-6 in the conductive medium.
 # 2. *Coordinate exchange.* On the central x-y plane, Ex(x, y) and Ey(y, x) are **bit-identical**
 #    (and Ez = Ez^T, Hx = -Hy^T).
-# 3. *Figure 5:* the six field components on the central x-z plane at t = 21.6 ns.
+# 3. *Figure S1:* the six field components on the central x-z plane at t = 21.6 ns.
 # 4. *Dimensional consistency.* A y-invariant line source in the 3D solver against the native 2D TM
-#    solver: **paper** global relative L2 difference of the receiver traces about 1e-15 (fp64).
+#    solver: **paper** global relative L2 difference of the receiver traces 1.66e-15 (fp64).
 #
 # **Setup (1-3):** 15 m cube, 300^3 cells, dx = 5 cm, dt = 40 ps, 750 steps, 100 MHz
-# Blackman-Harris z-dipole at the centre (on the Ez sample half a cell above the centre node, see
+# Blackman-Harris z-dipole at (7.5, 7.5, 7.525) m (see
 # section 1), sigma = 3.34 mS/m, order 22, fp32, no absorbing boundary
 # (reflection-free within the record). **Setup (4):** 300 x 360 x 300 cells, dx = 5 cm, order 8,
 # 10-cell CPML, fp64, 700 steps.
@@ -62,7 +64,7 @@ SHAPE = (N, N, N)
 DT, NT, F0, ORDER, SIGMA = 4.0e-11, 750, 100e6, 22, 3.34e-3
 MID = N // 2
 T_SLICES = (200, 410, 620)                    # 8, 16.4, 24.8 ns
-T_VOL = 540                                   # 21.6 ns, Figure 5
+T_VOL = 540                                   # 21.6 ns, Figure S1
 COMPS = ["Ex", "Ey", "Ez", "Hx", "Hy", "Hz"]
 
 grid = Grid(shape=SHAPE, spacing=(DX,) * 3, nt=NT, dt=DT)
@@ -128,7 +130,7 @@ print(f"worst z-mirror residual outside 3 cells of the source: {worst_away:.2e}"
 print("coordinate exchange on the x-y plane (max |difference|, 0.0 = bit-identical):", exchange)
 
 # %% [markdown]
-# ## 3. Figure 5: the six components on the central x-z plane at t = 21.6 ns
+# ## 3. Figure S1: the six components on the central x-z plane at t = 21.6 ns
 
 # %%
 import matplotlib
@@ -216,11 +218,11 @@ print(json.dumps(dim, indent=2))
 # difference must stay below 1e-12 (fp64).
 
 # %%
-PAPER = {"worst_slice_residual": 2.4e-6, "rel_l2_global": 1e-15}
-print(f"CHECK reflection/transposition residual {worst_slice:.2e} (paper <= {PAPER['worst_slice_residual']:.1e}; tolerance < 1e-5)")
+PAPER = {"worst_slice_residual": 2.43e-6, "rel_l2_global": 1.66e-15}
+print(f"CHECK reflection/transposition residual {worst_slice:.2e} (paper about {PAPER['worst_slice_residual']:.2e}; tolerance < 1e-5)")
 print(f"      (z mirror outside 3 cells of the source: {worst_away:.2e})")
 print(f"CHECK Ex(x,y) vs Ey(y,x): max |difference| = {exchange['Ex_vs_EyT']} (paper: bit-identical)")
-print(f"CHECK 3D vs 2D TM global rel L2 {dim['rel_l2_global']:.2e} (paper about {PAPER['rel_l2_global']:.0e}; tolerance < 1e-12)")
+print(f"CHECK 3D vs 2D TM global rel L2 {dim['rel_l2_global']:.2e} (paper about {PAPER['rel_l2_global']:.2e}; tolerance < 1e-12)")
 assert worst_slice < 1e-5
 assert exchange["Ex_vs_EyT"] == 0.0 and exchange["Ez_vs_EzT"] == 0.0 and exchange["Hx_vs_minus_HyT"] == 0.0
 assert dim["rel_l2_global"] < 1e-12

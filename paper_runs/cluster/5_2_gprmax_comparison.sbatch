@@ -1,9 +1,9 @@
 #!/bin/bash
 # CG2026 Section 5.2 (gprMax comparison), one GPU per job, submitted by the notebook 5_2_gprmax_comparison.ipynb.
-#   MODE=material  Figure 12: N=400; gprMax with M = 1, 2, 16, 256, 1600 permittivity levels (smooth and random media;
+#   MODE=material  Figure 11: N=400; gprMax with M = 1, 2, 16, 256, 1600 permittivity levels (smooth and random media;
 #               M=1 is vacuum read through the same geometry-file path), GeoHawk vacuum arrays and M=1600 smooth/
 #               random plus a smooth model with 1e6 requested levels; two runs of each.
-#   MODE=size      Figure 13: N = 200..800 (step 100), M = 1600, smooth and random, gprMax and GeoHawk, two cold runs
+#   MODE=size      Figure 12: N = 200..800 (step 100), M = 1600, smooth and random, gprMax and GeoHawk, two cold runs
 #               each in mirrored order.
 #   MODE=smoke     N=60 only, one run of each arm (pipeline check).
 # GPU_MODEL is the model the job must run on (substring of nvidia-smi's name); the job refuses any other card.

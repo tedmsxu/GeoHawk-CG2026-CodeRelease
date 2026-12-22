@@ -1,7 +1,7 @@
 # %% [markdown]
-# # Section 5.3: multi-GPU and multi-node scaling (Figures 14 and 15)
+# # Section 5.3: multi-GPU and multi-node scaling (Figures 13 and 14)
 #
-# **Reproduces:** Section 5.3 of Xu, Irving & Holliger (CG2026), Figures 14 (weak scaling) and 15 (strong scaling).
+# **Reproduces:** Section 5.3 of Xu, Irving & Holliger (CG2026), Figures 13 and 14 (weak and strong scaling, respectively).
 # The Maxwell-CPML propagator runs at spatial order 2 in fp32 and fp64 for 400 steps on a vacuum cube with a
 # 10-cell CPML on every face, decomposed over 1, 2, 3, 4 and 6 GPUs with MPI (two GPUs per node). Weak scaling:
 # a 640^3 interior tile per GPU. Strong scaling: a fixed 640^3 interior. Throughput counts grid cells (CPML
@@ -16,12 +16,12 @@
 # machines and refuse others: three nodes with two NVIDIA A100 (PCIe, 40 GB) each, connected by InfiniBand, and
 # three nodes with two NVIDIA Quadro RTX 8000 each (TCP); whole nodes (`--exclusive`, all host memory: every rank
 # builds the global material arrays, about 50 GB per weak-scaling rank), CUDA-aware MPI launched by `srun`.
-# This notebook is the driver: it runs where SLURM's `sbatch` and `sacct` work, submits ten jobs (two fleets x
+# This script is the driver: it runs where SLURM's `sbatch` and `sacct` work, submits ten jobs (two fleets x
 # five GPU counts) with `cluster/5_3_scaling.sbatch`, waits and draws the figures.
 #
 # **Runtime:** 5-30 minutes per job, plus queueing for whole multi-GPU nodes.
 #
-# **Site:** the values in the second code cell (partitions, account, paths) are those of the curnagl cluster at
+# **Site:** the values in the site settings (partitions, account, paths) are those of the curnagl cluster at
 # the University of Lausanne; change them for another cluster.
 
 # %%
@@ -112,7 +112,7 @@ for k in sorted(P):
     print(f"{k:32s} {P[k]:7.3f} Gpts/s")
 
 # %% [markdown]
-# ## 4. Figures 14 and 15
+# ## 4. Figures 13 and 14
 
 # %%
 import matplotlib
@@ -161,7 +161,7 @@ panel("strong", "o", "strong scaling (fixed $640^3$ interior)", "fig15_strong.pn
 # %% [markdown]
 # ## 5. Check against the paper
 #
-# The paper's throughputs (Gpts/s) of Figures 14 and 15 are listed below. Every throughput must agree within 15%
+# The paper's throughputs (Gpts/s) of Figures 13 and 14 are listed below. Every throughput must agree within 15%
 # (shared interconnects and nodes vary from run to run) and each six-GPU efficiency quoted in the text within
 # 5 percentage points.
 

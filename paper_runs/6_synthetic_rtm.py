@@ -1,9 +1,9 @@
 # %% [markdown]
-# # Section 6: post-stack RTM of a complex 3D synthetic model (Figures 16 and 17)
+# # Section 6: post-stack RTM of a complex 3D synthetic model (Figures 15 and 16)
 #
 # **Reproduces:** Section 6 of Xu, Irving & Holliger (CG2026): the synthetic model (SEG/EAGE salt body replaced by an air-filled cavity) and its
-# migration background (Figure 16), and the post-stack RTM of the 13,225-trace survey with
-# the selected configuration (Figure 17).
+# migration background (Figure 15), and the post-stack RTM of the 13,225-trace survey with
+# the selected configuration (Figure 16).
 #
 # **Paper values:** 13,225 traces; every trace advanced by 5.6 ns (the centre of the injected
 # Blackman-Harris wavelet); 22nd-order spatial differences, Gaussian trace injection with
@@ -17,7 +17,7 @@
 # CHECK is applied only when the GPU is an H100 (on another GPU the times are printed, not checked).
 # It compares the operator time (Devito's "Operator `MaxwellPoststackRTM` ran in"), which excludes code
 # generation and compilation; the paper's value was measured on an exclusive H100 node.
-# **Runtime:** about 8 minutes on an H100, 22 minutes on an RTX 3090 (Figure 16 about 1 minute on the CPU).
+# **Runtime:** about 8 minutes on an H100, 22 minutes on an RTX 3090 (Figure 15 about 1 minute on the CPU).
 #
 # **Data:** the Zenodo dataset (DOI 10.5281/zenodo.24534734) unpacked into `cavity_gpr_data/` (or set `CG2026_DATA_DIR`): `data/`
 # (13,225 traces), `model/eps_r.npz` (the true model) and `direct_wave_air.npy`. The forward modelling of
@@ -57,7 +57,7 @@ NX, NY, NZ = eps_r.shape
 print(f"data {g.data_dir()}: {N_SHOTS} shots; model {NX} x {NY} x {NZ} cells of {g.DX} m, {N_AIR} air cells")
 
 # %% [markdown]
-# ## 2. Figure 16: the model and the migration background
+# ## 2. Figure 15: the model and the migration background
 #
 # The background keeps the air layer exact and the air/ground interface sharp (both can be measured in
 # the field); only the subsurface is smoothed by a 1 m Gaussian.
@@ -171,7 +171,7 @@ print(f"direct-wave residual in 0-10 ns: {RESIDUAL:.2e} of its peak; every trace
 # ## 4. Post-stack RTM with the selected configuration
 #
 # Order 22, Gaussian injection with sigma = 0.25 m on the two acquisition axes (none along the
-# surface normal), Tukey aperture taper alpha = 0.3, CFS-CPML of Section 4.4. The time is the wall
+# surface normal), Tukey aperture taper alpha = 0.3, CFS-CPML of Section 4.3. The time is the wall
 # time of the `poststack_rtm` call (code generation and compilation included), as in the paper.
 
 # %%
@@ -184,13 +184,13 @@ print(f"migration: order {CFG['order']}, footprint {CFG['gaussian']} m, taper {C
       f"image written to {IMAGE_DIR / 'image_best.npy'}")
 
 # %% [markdown]
-# ## 5. Figure 17
+# ## 5. Figure 16
 #
 # Central x-z and y-z slices, muted above 4.7 m for display, one 96th-percentile clip for both
 # panels. Blue dashed lines: the true cavity boundary (eps_r < 1.5 below the air layer). The arrows
 # point at the event depths measured on this image (largest envelope peak inside the event's depth window).
 #
-# This is a quick-look of the migration slices. The paper's Figure 17 (B-scans (a, b) above the
+# This is a quick-look of the migration slices. The paper's Figure 16 (B-scans (a, b) above the
 # migration slices (c, d) at y = 33.5 m and x = 34.0 m) is drawn from the image written above by
 # `python 6_synthetic_fig17.py` (CPU, about a minute).
 

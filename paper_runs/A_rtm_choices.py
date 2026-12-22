@@ -1,7 +1,7 @@
 # %% [markdown]
-# # Appendix A: numerical choices for post-stack RTM (Figure 18)
+# # Appendix A: numerical choices for post-stack RTM (Figure A.1)
 #
-# **Reproduces:** Appendix A of Xu, Irving & Holliger (CG2026) and its Figure 18: three migrations of
+# **Reproduces:** Appendix A of Xu, Irving & Holliger (CG2026) and its Figure A.1: three migrations of
 # the Section 6 survey that differ from the selected configuration in the spatial order, the
 # injection footprint, or both. All three use the aperture taper:
 #
@@ -11,7 +11,7 @@
 # | (b) | 22 | point |
 # | (c) | 4 | Gaussian, sigma = 0.25 m on the acquisition axes |
 #
-# The fourth combination, order 22 with Gaussian injection, is Figure 17 (notebook `6_synthetic_rtm`).
+# The fourth combination, order 22 with Gaussian injection, is Figure 16 (notebook `6_synthetic_rtm`).
 #
 # **Paper statements:** with fourth-order differences, oscillatory bands surround the cavity and
 # obscure the deep reflector (a); order 22 suppresses this ringing (b); point injection on the 0.5 m
@@ -79,7 +79,7 @@ for cfg, title in PANELS:
     del img, disp
 
 # %% [markdown]
-# ## 3. Figure 18
+# ## 3. Figure A.1
 #
 # Central x-z slice, muted above 4.7 m for display; each panel is clipped at its own 96th percentile.
 

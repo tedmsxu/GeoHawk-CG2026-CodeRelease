@@ -1,13 +1,15 @@
 # %% [markdown]
 # # Supplementary S4: relative source timing in the gprMax comparison
 #
-# **Reproduces:** Supplementary Section S4 of Xu, Irving & Holliger (CG2026) and its timing figure.
+# **Reproduces:** Supplementary Section S4 of Xu, Irving & Holliger (CG2026) (Figure S2).
 # Both solvers advance with the same step dt of about 0.04 ns, but build their derivative source
 # pulses at different sampling intervals: GeoHawk at delta = dt, the gprMax excitation file at
 # delta = 0.02 ns, about dt/2. A forward difference over delta represents the derivative at the
 # midpoint of its interval, D_delta B(t) = B'(t + delta/2) + O(delta^2), so at the common injection
 # time gprMax uses a pulse value about dt/4 later than GeoHawk. Its traces lead GeoHawk's by dt/4.
 #
+# The fit below checks the source conventions independently. The comparison in Section 4.2
+# uses the prescribed scale and delay from Equation (S38), with no fitted parameters.
 # This notebook (1) draws the timing figure, (2) checks the midpoint identity numerically on the
 # 100 MHz Blackman-Harris window, and (3) measures the offset directly on the code-to-code traces of
 # notebook `4_3_crossval_gprmax`: one global shift and one global scale fitted to map the gprMax traces

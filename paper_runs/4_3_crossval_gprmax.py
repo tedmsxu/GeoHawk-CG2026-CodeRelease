@@ -1,7 +1,7 @@
 # %% [markdown]
-# # Section 4.3: cross-validation against gprMax 4.0.0
+# # Section 4.2: cross-validation against gprMax 4.0.0
 #
-# **Reproduces:** Section 4.3 of Xu, Irving & Holliger (CG2026). GeoHawk and the independently
+# **Reproduces:** Section 4.2 of Xu, Irving & Holliger (CG2026). GeoHawk and the independently
 # developed gprMax 4.0.0 run the same dipole scene with second-order spatial differences, the same
 # dx and dt, the same source pulse and the same receivers, in a lossless and a conductive medium.
 # The gprMax traces are converted by the two source conventions, with no fit: a factor 1/dx (gprMax
@@ -9,20 +9,22 @@
 # forward-difference pulse leads GeoHawk's midpoint-centred one, Supplementary Section S4).
 #
 # **Paper value:** the normalised L2 difference between the Ez traces stays below 1e-4 at every
-# receiver from 0.05 to 5 m, in both media.
+# receiver from 0.05 to 5 m, in both media. For the archived traces, the maxima are 7.54e-5
+# in vacuum and 9.32e-5 in the conductive medium (28 receivers, matched positions).
 #
 # **Where the two codes sample Ez.** gprMax stores Ez of cell (i, j, k) at (i dx, j dx, (k + 1/2) dx):
-# its dipole at the cube centre and its receivers on the +x axis all sit half a cell ABOVE the
+# its dipole and receivers along +x lie half a cell in +z from the
 # centre plane. GeoHawk takes station coordinates literally and interpolates each station onto the
 # staggered Ez samples. The comparison is therefore made with GeoHawk's source and receivers at the
 # same physical points as gprMax's, z = 7.5 m + dx/2 ("matched"). For reference, the run with
-# GeoHawk's stations on the node plane z = 7.5 m ("node", the coordinates of the paper's scripts) is
-# shown too: with the current library it samples a different point, half a cell below gprMax's.
+# GeoHawk's stations on the node plane z = 7.5 m ("node", an alternative placement) is
+# shown too: with the current library it samples a different point, half a cell away from gprMax's.
 #
 # **Scene:** 15 m cube, 300^3 cells, dx = 5 cm, dt about 40 ps (gprMax's step is forced down to
-# GeoHawk's), 30 ns, 100 MHz Blackman-Harris z-dipole at the centre, 28 receivers on the +x axis
-# from 0.05 to 5 m, sigma = 0 and 3.34 mS/m, fp32, no absorbing boundary on the GeoHawk side
-# (reflection-free within the record).
+# GeoHawk's), 30 ns, 100 MHz Blackman-Harris z-dipole at (7.5, 7.5, 7.525) m for matched runs,
+# sigma = 0 and 3.34 mS/m, fp32, no absorbing boundary on the GeoHawk side. Of the 32 archived
+# receivers along +x, the comparison uses the 28 with offsets from 0.05 to 5 m. It retains the
+# first 750 of 752 gprMax samples to match GeoHawk (Supplementary Section S4).
 #
 # **Hardware and software:** one NVIDIA GPU with at least 8 GB and `nvc` (GeoHawk), at least 8
 # CPU cores (gprMax runs on the CPU), and a separate Python environment with gprMax 4.0.0 and

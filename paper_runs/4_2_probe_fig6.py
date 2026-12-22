@@ -1,4 +1,4 @@
-"""Probe of the Figure 6 near-source errors on a6f8f0d (coordinator/user request 2026-10-29). Not a paper notebook.
+"""Diagnostic for the near-source errors in Figure 5 (historical run a6f8f0d).
 
 Question: why order 22 has a LARGER error than order 2 between 0.15 and 0.8 m, and why both near-source maxima
 rose from 40/34 % (traces of 2026-08-23) to 68.7/65.1 % after MX-STAGGER (win24, c2d6a9f, 2026-10-14).
@@ -6,18 +6,19 @@ rose from 40/34 % (traces of 2026-08-23) to 68.7/65.1 % after MX-STAGGER (win24,
 Fact used (devito_utils.build_source_terms / stagger_coordinate_shift): a point source or receiver is a Devito
 SparseTimeFunction with Devito's default LINEAR interpolation (2 nodes per axis), and since MX-STAGGER its
 coordinate is shifted by the half-cell stagger so that it acts at the coordinate given. Ez is staggered along z
-(sample k at (k+1/2) dx); the paper's source and receivers sit at z = 150 dx, i.e. exactly between two Ez samples.
+(sample k at (k+1/2) dx); in the earlier setup, the source and receivers were at z = 150 dx.
+The current comparison uses B_on_sample at z = 150.5 dx. A_paper is the historical output key for case A.
 
 Probe 0 (footprint): one step of a single-sample source on a small grid; count the Ez samples it fills, per order.
-Probe 1-2 (placement): the Fig. 6 scene (lossless, 300^3, dx 0.05, dt 0.04 ns, 750 steps, fp32), orders 2 and 22,
-  A paper      source z = 150 dx (split over 2 Ez samples), receivers z = 150 dx (each the mean of 2 samples)
+Probe 1-2 (placement): the Fig. 5 scene (lossless, 300^3, dx 0.05, dt 0.04 ns, 750 steps, fp32), orders 2 and 22,
+  A original   source z = 150 dx (split over 2 Ez samples), receivers z = 150 dx (each the mean of 2 samples)
   B on_sample  source and receivers at z = 150.5 dx (on an Ez sample: interpolation = identity)
   C src_split  source z = 150 dx, receivers z = 150.5 dx
   D rec_split  source z = 150.5 dx, receivers z = 150 dx
 Probe 4 (reference): each error against (i) the ideal point dipole at the coordinates given (the notebook's metric)
   and (ii) the discrete placement: the linear-weight sum of point dipoles at the source's Ez samples, sampled with
   the receivers' linear weights.
-Every trace is advanced by dt/2 (Section 4.2). Writes /scratch-free: out/4_2_probe_fig6/probe.json.
+Every trace is advanced by dt/2 (Section 4.1). Writes /scratch-free: out/4_2_probe_fig6/probe.json.
 Usage: python paper_runs/4_2_probe_fig6.py  (GPU via OpenACC; card chosen by the caller)
 """
 import os

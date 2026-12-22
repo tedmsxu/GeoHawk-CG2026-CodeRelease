@@ -1,7 +1,7 @@
 # %% [markdown]
-# # Section 4.5: flat-reflector RTM verification (Figure 10)
+# # Section 4.4: flat-reflector RTM verification (Figure 9)
 #
-# **Reproduces:** Section 4.5 of Xu, Irving & Holliger (CG2026) and its Figure 10. An analytical
+# **Reproduces:** Section 4.4 of Xu, Irving & Holliger (CG2026) and its Figure 9. An analytical
 # zero-offset section with one flat event is migrated with `MaxwellDevito.poststack_rtm`; the
 # migrated peak must sit at the depth predicted by the exploding-reflector convention.
 #
@@ -12,7 +12,7 @@
 # OpenACC backend), double precision. **Runtime:** under 2 minutes.
 #
 # **Setup:** the model is a 100^3 vacuum cube, dx = 0.02 m, eighth-order spatial differences, a
-# 10-cell CPML on every face. An 812 MHz Ricker wavelet centred at the two-way time t_e = 2.66 ns
+# 10-cell CPML on every face. An 811.34 MHz Ricker wavelet centred at the two-way time t_e = 2.669 ns
 # is identical on a 100 x 100 receiver plane at z = 0.12 m. The wavelet is zero-phase and centred
 # at the event time itself, so there is no source delay and no time-zero correction.
 
@@ -103,7 +103,7 @@ results = {"peak_subcell": float(peak_sub), "predicted_cell": float(z_pred), "er
 print(json.dumps(results, indent=2))
 
 # %% [markdown]
-# ## 3. Figure 10
+# ## 3. Figure 9
 
 # %%
 import matplotlib

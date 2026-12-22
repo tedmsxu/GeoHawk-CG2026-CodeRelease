@@ -1,15 +1,17 @@
 # %% [markdown]
-# # Section 5.2: comparison with hand-written gprMax (Figures 12 and 13)
+# # Section 5.2: comparison with hand-written gprMax (Figures 11 and 12)
 #
-# **Reproduces:** Section 5.2 of Xu, Irving & Holliger (CG2026), Figures 12 and 13. GeoHawk and gprMax 4.0.0 run
+# In saved outputs, material-count and grid-size comparisons correspond to Figures 11 and 12, respectively.
+#
+# **Reproduces:** Section 5.2 of Xu, Irving & Holliger (CG2026), Figures 11 and 12. GeoHawk and gprMax 4.0.0 run
 # the same order-2, fp32 scene (0.05 m cells, a 10-cell absorbing layer on every face, 313 steps, a 100 MHz
-# Blackman-Harris dipole) on one GPU, and their time-stepping loops are compared. Figure 12: an interior grid
+# Blackman-Harris dipole) on one GPU, and their time-stepping loops are compared. Figure 11: an interior grid
 # of 400^3 cells with M = 1, 2, 16, 256 and 1600 permittivity values between 3 and 12, arranged as a smooth
-# random medium or independently in each cell. Figure 13: M = 1600 and interior grids from 200^3 to 800^3.
+# random medium or independently in each cell. Figure 12: M = 1600 and interior grids from 200^3 to 800^3.
 #
 # **Paper values:** at M <= 16 the two solvers take comparable time; at M = 1600 GeoHawk is about 8-30 times as
-# fast across the three GPUs (Figure 12); across 200^3-800^3 it is 8-10 times as fast on the RTX 8000, 20-33
-# times on the A100 and 14-24 times on the H100 (Figure 13); at 800^3 it uses about 22% less peak GPU memory;
+# fast across the three GPUs (Figure 11); across 200^3-800^3 it is 8-10 times as fast on the RTX 8000, 20-33
+# times on the A100 and 14-24 times on the H100 (Figure 12); at 800^3 it uses about 22% less peak GPU memory;
 # GeoHawk's loop time varies by less than 1% between vacuum, both 1600-value media and a smooth medium with
 # about one million values. The CHECK cell compares every ratio with the paper's value (tolerance 15%).
 #
@@ -27,7 +29,7 @@
 # * `shipped`: submit nothing and redraw both figures from the paper's timings shipped in
 #   `out/5_2_gprmax_comparison/summary_*.csv` (curnagl jobs listed in `jobs_paper_run.json`); needs no GPU.
 #
-# **Runtime:** about 3 hours of GPU time per GPU for Figure 13 and 1 hour for Figure 12, plus queueing.
+# **Runtime:** about 3 hours of GPU time per GPU for Figure 12 and 1 hour for Figure 11, plus queueing.
 #
 # **Site:** the values in the second code cell (partitions, account, paths) are those of the curnagl cluster at
 # the University of Lausanne; change them for another cluster.
@@ -64,7 +66,7 @@ GPUS = [  # key, label, nvidia-smi model substring, SLURM partition
     ("a100", "A100", "A100", "gpu"),
     ("h100", "H100", "H100", "gpu-h100"),
 ]
-MODES = {"material": "05:00:00", "size": "12:00:00"}   # Figure 12 (number of materials), Figure 13 (model size)
+MODES = {"material": "05:00:00", "size": "12:00:00"}   # Figure 11 (number of materials), Figure 12 (model size)
 JOBS = SCRATCH / "jobs.json"                            # the jobs of THIS run (never the shipped record)
 PAPER_JOBS = OUT / "jobs_paper_run.json"                # the jobs behind the shipped summary_*.csv
 
@@ -144,7 +146,7 @@ for r in rows:
 LABEL = {k: lab for k, lab, _, _ in GPUS}
 
 # %% [markdown]
-# ## 4. Figure 12: speedup versus the number of materials (N = 400, mean of two runs)
+# ## 4. Figure 11: speedup versus the number of materials (N = 400, mean of two runs)
 #
 # For M < 1600 the GeoHawk time is its vacuum-array time: GeoHawk reads coefficient arrays the same way in
 # every medium (checked below), so only gprMax depends on M.
@@ -190,7 +192,7 @@ for key in COLORS:
     print(LABEL[key], {f"{k} M={m}": round(ratio_m[(key, k, m)], 2) for k in ("smooth", "random") for m in MS})
 
 # %% [markdown]
-# ## 5. Figure 13: speedup versus model size (M = 1600, the faster of two cold runs)
+# ## 5. Figure 12: speedup versus model size (M = 1600, the faster of two cold runs)
 
 # %%
 NS = (200, 300, 400, 500, 600, 700, 800)
@@ -241,7 +243,7 @@ print("GeoHawk loop-time spread over vacuum / smooth 1600 / random 1600 / smooth
 # %% [markdown]
 # ## 7. Check against the paper
 #
-# The paper's values (the plotted ratios of Figures 12 and 13) are listed below. Each ratio must agree within
+# The paper's values (the plotted ratios of Figures 11 and 12) are listed below. Each ratio must agree within
 # 15% (timings of shared cluster nodes vary from run to run); the memory saving must be 22% +- 3 points; the
 # GeoHawk spread must stay below 1%, as stated in the text.
 
@@ -261,14 +263,14 @@ for (key, kind), vals in PAPER_FIG12.items():
     for m, p in zip(MS, vals):
         v = ratio_m[(key, kind, m)]
         ok = abs(v / p - 1) <= TOL
-        bad += [] if ok else [f"Fig. 12 {LABEL[key]} {kind} M={m}"]
-        print(f"CHECK Fig. 12 {LABEL[key]:8s} {kind:6s} M={m:4d}: {v:6.2f}  (paper {p:6.2f}) {'ok' if ok else 'OFF'}")
+        bad += [] if ok else [f"Fig. 11 {LABEL[key]} {kind} M={m}"]
+        print(f"CHECK Fig. 11 {LABEL[key]:8s} {kind:6s} M={m:4d}: {v:6.2f}  (paper {p:6.2f}) {'ok' if ok else 'OFF'}")
 for (key, med), vals in PAPER_FIG13.items():
     for n, p in zip(NS, vals):
         v = ratio_n[(key, med, n)]
         ok = abs(v / p - 1) <= TOL
-        bad += [] if ok else [f"Fig. 13 {LABEL[key]} {med} N={n}"]
-        print(f"CHECK Fig. 13 {LABEL[key]:8s} {med:6s} N={n}: {v:6.2f}  (paper {p:6.2f}) {'ok' if ok else 'OFF'}")
+        bad += [] if ok else [f"Fig. 12 {LABEL[key]} {med} N={n}"]
+        print(f"CHECK Fig. 12 {LABEL[key]:8s} {med:6s} N={n}: {v:6.2f}  (paper {p:6.2f}) {'ok' if ok else 'OFF'}")
 for key, v in mem_saving.items():
     ok = abs(v - 0.22) <= 0.03
     bad += [] if ok else [f"memory {LABEL[key]}"]

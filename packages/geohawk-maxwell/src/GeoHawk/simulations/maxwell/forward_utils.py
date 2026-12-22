@@ -321,7 +321,7 @@ def validate_simulation_inputs(
         "Grid": grid.origin,
         "MaterialGrid": materials.origin,
     }
-    # GRID_ORIGIN_ABSOLUTE ([待裁 ORIGIN-B3], provisional A): Source / Receivers origins are no
+    # GRID_ORIGIN_ABSOLUTE ([ORIGIN-B3 pending review], provisional A): Source / Receivers origins are no
     # longer compared -- station coordinates are absolute, so an Acquisition left at the default
     # origin on a grid with origin != 0 is correct input, not a mismatch.
     

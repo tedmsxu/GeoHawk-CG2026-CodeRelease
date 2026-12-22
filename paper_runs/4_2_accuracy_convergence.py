@@ -1,29 +1,33 @@
 # %% [markdown]
-# # Section 4.2: accuracy and convergence against exact solutions (Figures 6 and 7)
+# # Section 4.1: accuracy and convergence against exact solutions (Figures 5 and 6)
 #
-# **Reproduces:** Section 4.2 of Xu, Irving & Holliger (CG2026), Figure 6 (waveform error versus
-# source-receiver distance) and Figure 7 (convergence in the conductive medium, double precision).
-# Figure 6 also carries the gprMax 4.0.0 order-2 curves of Section 4.3: they are computed here from the
+# In saved outputs, the error curves are now Figure 5 and the convergence panels are now Figure 6.
+#
+# **Reproduces:** Section 4.1 of Xu, Irving & Holliger (CG2026), Figure 5 (waveform error versus
+# source-receiver distance) and Figure 6 (convergence in the conductive medium, double precision).
+# Figure 5 also carries the gprMax 4.0.0 order-2 curves of Section 4.2: they are computed here from the
 # gprMax traces written by `4_3_crossval_gprmax` (shipped in `out/4_3_crossval_gprmax/traces.npz`).
 #
 # **Paper values:**
-# - Figure 6, lossless medium at 5 m: relative L2 error 2.15 % at order 2 and 0.14 % at order 22;
+# - Figure 5, lossless medium at 5 m: relative L2 error 2.15 % at order 2 and 0.14 % at order 22;
 #   close to the source (below 1 m) up to about 40 % at order 2 and 34 % at order 22.
-# - Figure 6: the gprMax and GeoHawk order-2 curves nearly overlap (they differ by at most about 0.01
+# - Figure 5: the gprMax and GeoHawk order-2 curves nearly overlap (they differ by at most about 0.01
 #   percentage points).
-# - Figure 7a, fixed Courant number S = 0.35: standing-wave slope 2.04.
-# - Figure 7b, fixed time step: spatial slopes 1.97, 3.91 and 7.04 for orders 2, 4 and 8 (order 8 fitted
+# - Figure 6a, fixed Courant number S = 0.35: standing-wave slope 2.04.
+# - Figure 6b, fixed time step: spatial slopes 1.97, 3.91 and 7.04 for orders 2, 4 and 8 (order 8 fitted
 #   between 12 and 24 points per wavelength); temporal error floor near 5e-8.
 #
 # **Hardware:** one CPU node with at least 48 cores and 400 GB of RAM (the paper used two AMD EPYC 7402,
 # 48 cores, 512 GB). Devito's OpenMP backend with GCC. **Runtime:** about 15 minutes.
 #
-# **Setup.** Figure 6: a z-directed Hertzian dipole driven by a 100 MHz Blackman-Harris pulse at the
-# centre of a 15 m cube (300^3 cells, dx = 0.05 m, dt = 0.04 ns, 750 steps = 30 ns), receivers on the +x
+# **Setup.** Figure 5: a z-directed Hertzian dipole driven by a 100 MHz Blackman-Harris pulse at
+# (7.5, 7.5, 7.525) m in a 15 m cube (300^3 cells, dx = 0.05 m, dt = 0.04 ns, 750 steps = 30 ns), receivers on the +x
 # axis from 0.05 to 5 m, vacuum and a conductive medium (sigma = 3.34 mS/m). The source acts dt/2 after
-# its nominal time stamp (Section 4.2), so each trace is advanced by dt/2 before it is
-# compared with the exact solution; there is no fitted shift and no fitted amplitude.
-# Figure 7: the same 15 m box and medium (sigma = 3.34 mS/m), refined at S = 0.35 from 6 to 96 points per
+# its nominal time stamp (Section 4.1), so each trace is advanced by dt/2 before it is
+# compared with the exact solution. Source and receivers lie on staggered Ez nodes.
+# The conductive reference uses 2048 samples including zero padding (Supplementary Section S3.2).
+# There is no fitted shift or amplitude. Section S3.3 specifies both standing-wave tests.
+# Figure 6: the same 15 m box and medium (sigma = 3.34 mS/m), refined at S = 0.35 from 6 to 96 points per
 # 3 m wavelength, with a source-free standing wave (exact E and H seed); and a
 # 4 m x 3 m x 3 m box with a 1 m wavelength refined from 6 to 48 points per wavelength at the fixed small
 # time step of 3072 points per wavelength, standing wave only. Double precision, no absorbing boundary.
@@ -104,10 +108,10 @@ def slope(x, y, sel=None):
     return float(-np.polyfit(np.log(x), np.log(y), 1)[0])        # error ~ ppw^-slope
 
 # %% [markdown]
-# ## 2. Figure 6: waveform error versus distance, orders 2 and 22
+# ## 2. Figure 5: waveform error versus distance, orders 2 and 22
 #
 # One forward run per order and medium. Each FDTD trace is advanced by dt/2 (the prescribed source
-# timing, Section 4.2) and compared with the exact dipole field at the same receiver.
+# timing, Section 4.1) and compared with the exact dipole field at the same receiver.
 #
 # The source and the receivers sit on Ez samples, z = (k + 1/2) dx: a point between two samples is linearly
 # interpolated over the two neighbouring Ez samples, which is a different source than the ideal point dipole
@@ -136,8 +140,8 @@ for medium, sigma in (("lossless", 0.0), ("conductive", SIGMA)):
         print(f"[{medium} order {order:2d}] error at 0.05 m {err[0] * 100:.1f} %, "
               f"max below 1 m {max(e for e, r in zip(err, R_REC) if r < 1) * 100:.1f} %, at 5 m {err[-1] * 100:.3f} %")
 
-# The gprMax 4.0.0 order-2 curves (Section 4.3). gprMax ran the same scene on its own time step
-# (dt = 3.999998e-11 s, 752 samples); its traces are converted by the two source conventions of Section 4.3
+# The gprMax 4.0.0 order-2 curves (Section 4.2). gprMax ran the same scene on its own time step
+# (dt = 3.999998e-11 s, 752 samples); its traces are converted by the two source conventions of Section 4.2
 # (multiply by 1/dx, delay by dt/4), then registered and compared exactly like GeoHawk's. For the overlap
 # check, GeoHawk's order-2 traces on gprMax's time step (written by the same notebook) are compared the same way.
 CROSS = pathlib.Path("out") / "4_3_crossval_gprmax" / "traces.npz"
@@ -162,7 +166,7 @@ for medium, sigma in (("lossless", 0.0), ("conductive", SIGMA)):
 (OUT / "fig6_errors.json").write_text(json.dumps(fig6, indent=1))
 
 # %% [markdown]
-# ## 3. Figure 7a: fixed Courant number, order 2
+# ## 3. Figure 6a: fixed Courant number, order 2
 #
 # The 15 m box at S = 0.35, refined from 6 to 96 points per 3 m wavelength. Standing wave: the exact
 # conductive-medium standing wave seeded in both fields (`PlaneWaveInjection(kind="standing_mode")`: Ez at
@@ -218,7 +222,7 @@ fig7a["slope_standing"] = slope(PPW_CC, fig7a["standing"])
 print(f"slope: standing wave {fig7a['slope_standing']:.2f}")
 
 # %% [markdown]
-# ## 4. Figure 7b: fixed time step, orders 2, 4 and 8
+# ## 4. Figure 6b: fixed time step, orders 2, 4 and 8
 #
 # A 4 m x 3 m x 3 m box, wavelength 1 m, refined from 6 to 48 points per wavelength while the time step
 # stays at the Courant step of 3072 points per wavelength. The O(dt^2) temporal error is then a fixed
@@ -252,7 +256,7 @@ print(f"slopes: order 2 {fig7b['slope_o2']:.2f}, order 4 {fig7b['slope_o4']:.2f}
       f" floor {fig7b['floor']:.2e}")
 
 # %% [markdown]
-# ## 5. Figures 6 and 7
+# ## 5. Figures 5 and 6
 
 # %%
 import matplotlib
@@ -307,17 +311,17 @@ plt.close(fig)
 # %%
 near = R_REC < 1.0
 checks = [
-    ("Fig. 6 lossless order 2 at 5 m (%)", fig6["lossless_o2"][-1] * 100, 2.15, "rel", 0.20),
-    ("Fig. 6 lossless order 22 at 5 m (%)", fig6["lossless_o22"][-1] * 100, 0.14, "rel", 0.20),
-    ("Fig. 6 lossless order 2, max below 1 m (%)", max(np.array(fig6["lossless_o2"])[near]) * 100, 40.0, "rel", 0.20),
-    ("Fig. 6 lossless order 22, max below 1 m (%)", max(np.array(fig6["lossless_o22"])[near]) * 100, 34.0, "rel", 0.20),
-    ("Fig. 6 gprMax vs GeoHawk order 2, lossless gap (pp)", fig6["lossless_gprmax_geohawk_o2_max_gap_pp"], 0.0100, "abs", 0.01),
-    ("Fig. 6 gprMax vs GeoHawk order 2, conductive gap (pp)", fig6["conductive_gprmax_geohawk_o2_max_gap_pp"], 0.0089, "abs", 0.01),
-    ("Fig. 7a standing-wave slope", fig7a["slope_standing"], 2.04, "abs", 0.15),
-    ("Fig. 7b order-2 spatial slope", fig7b["slope_o2"], 1.97, "abs", 0.15),
-    ("Fig. 7b order-4 spatial slope", fig7b["slope_o4"], 3.91, "abs", 0.15),
-    ("Fig. 7b order-8 spatial slope", fig7b["slope_o8"], 7.04, "abs", 0.30),
-    ("Fig. 7b temporal error floor", fig7b["floor"], 5e-8, "factor", 2.0),
+    ("Fig. 5 lossless order 2 at 5 m (%)", fig6["lossless_o2"][-1] * 100, 2.15, "rel", 0.20),
+    ("Fig. 5 lossless order 22 at 5 m (%)", fig6["lossless_o22"][-1] * 100, 0.14, "rel", 0.20),
+    ("Fig. 5 lossless order 2, max below 1 m (%)", max(np.array(fig6["lossless_o2"])[near]) * 100, 40.0, "rel", 0.20),
+    ("Fig. 5 lossless order 22, max below 1 m (%)", max(np.array(fig6["lossless_o22"])[near]) * 100, 34.0, "rel", 0.20),
+    ("Fig. 5 gprMax vs GeoHawk order 2, lossless gap (pp)", fig6["lossless_gprmax_geohawk_o2_max_gap_pp"], 0.0100, "abs", 0.01),
+    ("Fig. 5 gprMax vs GeoHawk order 2, conductive gap (pp)", fig6["conductive_gprmax_geohawk_o2_max_gap_pp"], 0.0089, "abs", 0.01),
+    ("Fig. 6a standing-wave slope", fig7a["slope_standing"], 2.04, "abs", 0.15),
+    ("Fig. 6b order-2 spatial slope", fig7b["slope_o2"], 1.97, "abs", 0.15),
+    ("Fig. 6b order-4 spatial slope", fig7b["slope_o4"], 3.91, "abs", 0.15),
+    ("Fig. 6b order-8 spatial slope", fig7b["slope_o8"], 7.04, "abs", 0.30),
+    ("Fig. 6b temporal error floor", fig7b["floor"], 5e-8, "factor", 2.0),
 ]
 bad = []
 for name, got, paper, kind, tol in checks:

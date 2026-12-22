@@ -16,7 +16,7 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""Sect. 5.1 hardware ceilings of one GPU (Table 4), with CuPy.
+"""Sect. 5.1 hardware ceilings of one GPU (Table B.1), with CuPy.
 
 Per precision (fp32, fp64), each timed as the best of 5 runs after a warm-up:
   triad          STREAM triad a = b + s*c in ONE fused kernel (2 reads + 1 write per element, 2 GiB arrays);

@@ -1,12 +1,12 @@
 #!/bin/bash
-# CG2026 Section 5.3 (multi-GPU and multi-node scaling), one job per (FLEET, NGPU), submitted by 5_3_scaling.ipynb.
+# CG2026 Section 5.3 (multi-GPU and multi-node scaling), one job per (FLEET, NGPU), submitted by 5_3_scaling.py.
 # Both tests at spatial order 2 in fp32 and fp64: strong (640^3 interior in total) and weak (640^3 interior per GPU),
 # 400 steps, cpml_type3, vacuum, the dense Gaussian source footprint, 13 fingerprint receivers.
 # Two GPUs per node:  NGPU 1: -N1 -n1 | 2: -N1 -n2 | 3: -N2 -n3 | 4: -N2 -n4 | 6: -N3 -n6
 # Topology: DEVITO_TOPOLOGY=x for NGPU 2/3 -> (2,1,1)/(3,1,1); xy for NGPU 6 -> (3,2,1); NGPU 4 = Devito's default.
 # A 3- or 6-GPU job must split a CPML-carrying axis into more than two pieces (exit 86 otherwise).
 # Every node must carry the GPU model GPU_MODEL (exit 85 otherwise).
-# Port of the legacy o125_fig10.sbatch (Figures 14 and 15 of the paper) to the split library.
+# Port of the legacy o125_fig10.sbatch (Figures 13 and 14 of the paper) to the split library.
 # Example (from paper_runs/):
 #   sbatch -p gpu -N 3 -n 6 --gres=gpu:2 --export=ALL,FLEET=a100,NGPU=6,GPU_MODEL=A100,RESULTS=... cluster/5_3_scaling.sbatch
 # Site values come from SITE_ENV (default cluster/site_curnagl.env): ENV, NVHPC, SRUN, NVLOCALRC.

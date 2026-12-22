@@ -1,23 +1,25 @@
 # %% [markdown]
-# # Section 4.4: absorbing boundary performance (Figures 8 and 9)
+# # Section 4.3: absorbing boundary performance (Figures 7 and 8)
 #
-# **Reproduces:** Section 4.4 of Xu, Irving & Holliger (CG2026): Figure 8 (normalized boundary residual
-# |R| versus the prescribed reflection target R0) and Figure 9 (Ez snapshots, PEC box versus CFS-CPML).
+# The snapshot configuration in saved outputs corresponds to Figure 8.
+#
+# **Reproduces:** Section 4.3 of Xu, Irving & Holliger (CG2026): Figure 7 (normalized boundary residual
+# |R| versus the prescribed reflection target R0) and Figure 8 (Ez snapshots, PEC box versus CFS-CPML).
 #
 # **Paper values:** across R0 = 1e-4 ... 0.5, the CFS-CPML residual stays below 4e-4 for a 0.5-wavelength
 # layer and below 5e-6 for a 1.0-wavelength layer; CFS-CPML is below the plain PML at every R0 and
-# thickness; the configuration of Figure 9 (0.5 wavelength, CFS-CPML, R0 = 1e-4) has |R| = 4.0e-6.
+# thickness; the configuration of Figure 8 (0.5 wavelength, CFS-CPML, R0 = 1e-4) has |R| = 4.0e-6.
 #
 # **Hardware:** one NVIDIA GPU with at least 16 GB, the NVIDIA HPC SDK compiler `nvc`, double precision.
 # **Runtime:** about 1 hour (38 forward runs of a 181^3 box plus one 361^3 reference).
 #
-# **Setup.** A central z-directed dipole with a Gaussian footprint (width 3 dx) excites a 100 MHz
+# **Setup (Supplementary Section S5).** A central z-directed dipole with a Gaussian footprint (width 3 dx) excites a 100 MHz
 # Blackman-Harris pulse in a 9.00 m vacuum cube: 181^3 points, dx = 0.05 m, fourth-order differences,
 # dt = 0.08 ns, 50 ns, double precision. A receiver 1.0 m along +x records Ez. CPML layers of 30 cells
 # (0.5 wavelength) or 60 cells (1.0 wavelength) are added outward, so the physical interior is fixed.
-# An 18.0 m reference cube (361^3, its walls never reached during the record) gives E_ref; a PEC shell
+# An 18.0 m reference cube (361^3, no boundary return reaches the receiver during the record) gives E_ref; a PEC shell
 # around the same interior gives the fully reflecting baseline. The residual is
-# |R| = max|E_CPML - E_ref| / max|E_PEC - E_ref| over 20 to 50 ns. Plain PML: kappa_max = 1, alpha_max = 0;
+# |R| = max|E_CPML - E_ref| / max|E_PEC - E_ref| over 20 ns <= t < 50 ns. Plain PML: kappa_max = 1, alpha_max = 0;
 # CFS-CPML: kappa_max = 7, alpha_max/eps0 = 1e9 1/s; power 2.5 for sigma and kappa, linear alpha.
 
 # %%
@@ -82,7 +84,7 @@ def run(n, bc, nt=NT, slices=None):
     return np.asarray(res.sparse_extractions[0].waveforms["Ez"], np.float64)[:, 0]
 
 # %% [markdown]
-# ## 2. Figure 8: residual versus R0
+# ## 2. Figure 7: residual versus R0
 #
 # The reference and PEC runs first, then 2 stretch configurations x 2 thicknesses x 9 targets.
 
@@ -104,7 +106,7 @@ for cfg, stretch in STRETCH.items():
 (OUT / "box_results.json").write_text(json.dumps(results, indent=2))
 
 # %% [markdown]
-# ## 3. Figure 9: snapshots at 24, 32 and 40 ns
+# ## 3. Figure 8: snapshots at 24, 32 and 40 ns
 #
 # The PEC box and the 0.5-wavelength CFS-CPML box (R0 = 1e-4), Ez on the central x-y plane.
 
@@ -123,7 +125,7 @@ for name, bc, pad in (("pec", [PEC_ALL], PEC_ALL.width), ("cpml", [GOOD], 30)):
     print(name, snap[name].shape)
 
 # %% [markdown]
-# ## 4. Figures 8 and 9
+# ## 4. Figures 7 and 8
 
 # %%
 import matplotlib
@@ -140,7 +142,7 @@ for width, col, wl in ((30, "#0072B2", "0.5$\\lambda$"), (60, "#D55E00", "1.0$\\
         ax.plot(r0[o], R[o], color=col, lw=1.5, label=f"{wl} · {lab}", **style)
 star = results["cfs"]["30"]["0.0001"]
 ax.plot([1e-4], [star], "*", color="red", ms=15, mec="darkred", mew=0.6, zorder=5,
-        label=f"Fig. 9 configuration ($|R|={star:.1e}$)")
+        label=f"Wavefield snapshot configuration ($|R|={star:.1e}$)")
 ax.set_xscale("log"); ax.set_yscale("log")
 ax.set_xlabel("prescribed reflection target $R_0$"); ax.set_ylabel("measured $|R|$")
 ax.legend(frameon=False, fontsize=9.5, loc="upper left")
@@ -173,7 +175,7 @@ plt.close(fig)
 # %% [markdown]
 # ## 5. Check against the paper
 #
-# The bounds of the text are checked as stated; the Figure 9 value with a relative tolerance of 10 %.
+# The bounds of the text are checked as stated; the Figure 8 value with a relative tolerance of 10 %.
 
 # %%
 cfs30, cfs60 = results["cfs"]["30"].values(), results["cfs"]["60"].values()
@@ -181,7 +183,7 @@ below = all(results["cfs"][w][r] < results["plain"][w][r] for w in ("30", "60") 
 checks = [("max |R|, 0.5 wavelength CFS-CPML (< 4e-4)", max(cfs30), max(cfs30) < 4e-4),
           ("max |R|, 1.0 wavelength CFS-CPML (< 5e-6)", max(cfs60), max(cfs60) < 5e-6),
           ("CFS-CPML below plain PML at every R0 and thickness", float(below), below),
-          ("|R| of the Figure 9 configuration (paper 4.0e-6, 10 %)", star, abs(star - 4.0e-6) <= 0.4e-6)]
+          ("|R| of the Figure 8 configuration (paper 4.0e-6, 10 %)", star, abs(star - 4.0e-6) <= 0.4e-6)]
 for name, got, ok in checks:
     print(f"CHECK {name:58s} {got:.3e}  {'OK' if ok else 'DIFFERS'}")
 print(f"total runtime {time.time() - T0:.0f} s")

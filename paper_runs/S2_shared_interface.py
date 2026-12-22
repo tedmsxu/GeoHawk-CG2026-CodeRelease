@@ -7,10 +7,9 @@
 # simulation followed by a post-stack RTM of what it recorded. This notebook does exactly that for
 # both engines on one small 3-D model and checks that each migrates a flat reflector to its true depth.
 #
-# **Listing S1 as printed vs this library version:** the listing imports
-# `GeoHawk.simulations.telegrapher_devito`; since the engine split that module is
-# `GeoHawk.simulations.telegrapher.forward`. The verbs (`forward_propagation`, `poststack_rtm`) and
-# their channel arguments are unchanged.
+# **Listing S1** imports TelegrapherDevito from the same module as this example,
+# GeoHawk.simulations.telegrapher.forward. Section S2 shows the API calls. The
+# cells below also prepare the grid, materials, sources and receivers.
 #
 # **Setup:** a 60^3 grid, dx = 0.02 m, vacuum above a flat interface 0.40 m below the receiver plane
 # (eps_r = 4 below it), a 30-cell absorbing layer on every face (CPML for Maxwell, the sponge of the

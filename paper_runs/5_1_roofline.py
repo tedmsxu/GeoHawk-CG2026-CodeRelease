@@ -1,14 +1,16 @@
 # %% [markdown]
-# # Section 5.1: GPU roofline analysis (Table 4, Figure 11)
+# # Section 5.1: GPU roofline analysis (Table B.1, Figure 10)
 #
-# **Reproduces:** Section 5.1 of Xu, Irving & Holliger (CG2026): Table 4 (measured STREAM bandwidth and
-# arithmetic throughput of the three GPUs) and Figure 11 (roofline of the second-order H + E field updates of
+# The hardware ceilings in saved outputs are now in Table B.1.
+#
+# **Reproduces:** Section 5.1 of Xu, Irving & Holliger (CG2026): Table B.1 (measured STREAM bandwidth and
+# arithmetic throughput of the three GPUs) and Figure 10 (roofline of the second-order H + E field updates of
 # GeoHawk and gprMax 4.0.0 in randomly heterogeneous media).
 #
-# **Paper values:** Table 4 (GB/s; GFlop/s): A100 PCIe 1171 / 1320 STREAM, 19340 / 9428 arithmetic;
+# **Paper values:** Table B.1 (GB/s; GFlop/s): A100 PCIe 1171 / 1320 STREAM, 19340 / 9428 arithmetic;
 # Quadro RTX 8000 514 / 485, 14730 / 469; H100 2075 / 2215, 58537 / 33065 (fp32 / fp64). GeoHawk's two main
 # kernels reach 65-86% of the modeled roof on the three GPUs; gprMax reaches 3-13%.
-# Checked at the end: each Table 4 entry within 10% (a measurement on another node of the same model), each
+# Checked at the end: each Table B.1 entry within 10% (a measurement on another node of the same model), each
 # fraction within 0.05 of the paper's range.
 #
 # **Hardware:** this notebook runs on the login node of a SLURM cluster and submits one job per GPU model:
@@ -96,7 +98,7 @@ assert not bad and not missing, f"jobs not completed: {bad}, no DONE marker: {mi
 print({p: str(d) for p, d in DIRS.items()})
 
 # %% [markdown]
-# ## 3. Table 4: hardware ceilings without Tensor Cores
+# ## 3. Table B.1: hardware ceilings without Tensor Cores
 
 # %%
 TC = re.compile(r"tensor|dmma|hmma|gmma|884|1688|16816|tf32", re.I)
@@ -180,7 +182,7 @@ for p in DIRS:
                                                       for p, dt in pts}, indent=2))
 
 # %% [markdown]
-# ## 5. Figure 11
+# ## 5. Figure 10
 
 # %%
 import matplotlib
@@ -236,7 +238,7 @@ for p, ref in PAPER_T5.items():
     for name, g, r in zip(("STREAM fp32", "STREAM fp64", "arith fp32", "arith fp64"), got, ref):
         good = abs(g / r - 1) <= TOL_T5
         ok &= good
-        print(f"CHECK Table 4 {LABEL[p]:8s} {name:11s} {g:8.0f}  (paper {r}; tolerance 10%) {'OK' if good else 'DIFFERS'}")
+        print(f"CHECK Table B.1 {LABEL[p]:8s} {name:11s} {g:8.0f}  (paper {r}; tolerance 10%) {'OK' if good else 'DIFFERS'}")
 for code, (lo, hi) in PAPER_FRAC.items():
     v = [frac[k][code] for k in frac]
     good = abs(min(v) - lo) <= TOL_FRAC and abs(max(v) - hi) <= TOL_FRAC

@@ -16,7 +16,7 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""Figure 17 of CG2026 Section 6: co-located B-scans and post-stack RTM slices (2 x 2).
+"""Figure 16 of CG2026 Section 6: co-located B-scans and post-stack RTM slices (2 x 2).
 
 (a, b) zero-offset B-scans along the survey row y = 33.5 m and the survey column x = 34.0 m, after
 direct-wave removal and the source-delay advance (the same preprocessing as the migration,

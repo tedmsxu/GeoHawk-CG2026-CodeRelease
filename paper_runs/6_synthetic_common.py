@@ -215,7 +215,7 @@ def migrate(wf, rec, dt, eps_mig, cfg):
     section = Acquisition_MultiComponent_physical_space(
         locations=np.stack([rec[:, 0], rec[:, 1], np.full(n, ZR * DX)], axis=1),
         waveforms={"Ey": wf}, dt=dt, gaussian_sigma=cfg["gaussian"])
-    # CFS-CPML of Section 4.4 (kappa_max 7, alpha_max/eps0 = 1e9 1/s), the same as the acquisition
+    # CFS-CPML of Section 4.3 (kappa_max 7, alpha_max/eps0 = 1e9 1/s), the same as the acquisition
     pml = PMLParams(width=W_PML, R_0=1e-5, power=2.5, kappa_max=7.0, kappa_power=2.5, a_max=1e9, n=1.0,
                     faces=("x-", "x+", "y-", "y+", "z-", "z+"))
     solver = MaxwellDevito(grid, materials, pde_type="cpml", space_order=cfg["order"],
@@ -243,7 +243,7 @@ def depth_taper(nz):
 
 
 def display_clip(img):
-    """96th percentile of |image| below 4.7 m (the clip of Figures 17 and 18)."""
+    """96th percentile of |image| below 4.7 m (the clip of Figures 16 and A.1)."""
     return float(np.percentile(np.abs(img[:, :, int(round(Z_TAPER_TOP / DX)):]), 96))
 
 

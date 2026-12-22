@@ -5399,7 +5399,7 @@ def check_slab_psi_mpi_topology(devito_grid, pml_faces, labels):
     measured 12-200x throughput collapse on the OpenACC backend whenever a rank's local
     range was empty (forensic ledger: LXU_CG2026/paper_runs/6_performance/
     MPI_3RANK_COLLAPSE.md). The anchored-Inc fix (AnchoredPMLIncRegion, campaign
-    2026-08-31, same ledger: "修复尝试 #2") removed the middle form from every engine and
+    2026-08-31, same ledger: "repair attempt #2") removed the middle form from every engine and
     the pathology with it -- verdict matrix on 3x RTX8000, 640^3, x- face, 20 steps:
     type2-middle 60.5 s vs type2-anchored 3.9 s vs type1 5.12 s, with the 2-rank healthy
     tier unchanged (5.33 s both) and fields bit-identical. The refusal therefore has no

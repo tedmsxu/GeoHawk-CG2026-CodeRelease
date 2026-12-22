@@ -21,7 +21,7 @@
 What this module used to be (O66, 2026-09-04 .. 2026-10-02): a run-time guard that refused every
 three-dimensional march on this workstation unless it ran inside a cluster job, with a record of
 what it refused, a child-interpreter installer and an exit-status gate. On 2026-10-02 the user
-lifted that order ("拆掉守卫,本机随时可跑三维", O100): the workstation may run three-dimensional
+lifted that order ("remove the guard and allow local 3D runs at any time", O100): the workstation may run three-dimensional
 work at any time. The guard, its record and its child installer are removed; the history is in
 LIBRARY_CHANGELOG.md.
 

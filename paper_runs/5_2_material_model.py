@@ -21,7 +21,7 @@
 Both arms build the SAME cell-wise relative-permittivity model of the full (N+20)^3 domain
 (gprMax keeps its 10-cell PML inside the domain; GeoHawk takes the interior N^3 and pads it):
 
-  vacuum : eps_r = 1 everywhere (the Fig. 12 scene)
+  vacuum : eps_r = 1 everywhere (the Fig. 11 scene)
   smooth : a Gaussian random field (correlation length ~8 cells) quantised to M levels in 3..12,
            i.e. a continuously varying subsurface sampled with M distinct values
   random : each cell an independent uniform pick of the M levels (worst case for neighbouring

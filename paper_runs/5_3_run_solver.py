@@ -16,16 +16,12 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""Section 6 -- one parameterised performance run of the Maxwell solver.
+"""Section 5.3 -- one Maxwell run for the weak and strong scaling tests.
 
-This is the single measurement primitive of the whole performance chapter:
-every number in Sections 6.3-6.6 is produced by this script, called with
-different (hardware level, precision, stencil order, CPML variant) arguments
-by the sbatch scripts in sbatch/.  The model is ALWAYS the same physical
-problem -- a homogeneous vacuum cube with one Hertzian dipole at the centre
-and a 10-cell CPML on all six faces -- so that every configuration measures
-the identical workload and the results compose into throughput tables,
-roofline points, and speed-up curves without re-running anything.
+The cluster/5_3_scaling.sbatch script selects the hardware, grid size and
+precision for each run. A Hertzian dipole excites a homogeneous vacuum cube
+with a 10-cell CPML on all six faces. The driver 5_3_scaling.py uses these
+measurements for Figures 13 and 14.
 
 The parallel backend is NOT chosen here.  The calling job sets the Devito
 environment (DEVITO_ARCH / DEVITO_LANGUAGE / DEVITO_PLATFORM / OMP_NUM_THREADS
@@ -42,7 +38,7 @@ also computes its own grid-points-per-second from the padded grid size and
 the step count as an independent cross-check of Devito's GPts/s.
 
 Output:   <out-dir>/<tag>_<pde>_o<order>_<dtype>.json
-Usage:    python run_solver.py --n 512 --nt 600 --order 8 --dtype float32 \
+Usage:    python 5_3_run_solver.py --n 512 --nt 600 --order 8 --dtype float32 \
               --pde cpml_type1 --tag a100_1gpu --out-dir out_curnagl
 """
 import os

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sect. 5.1 measurements on ONE GPU model (curnagl worked example): Table 4 ceilings, GeoHawk roofline points,
+# Sect. 5.1 measurements on ONE GPU model (curnagl worked example): Table B.1 ceilings, GeoHawk roofline points,
 # gprMax roofline points. Submitted by 5_1_roofline.ipynb, one job per model:
 #   sbatch -p gpu-rtx  --export=ALL,PLAT=rtx  cluster/5_1_device.sbatch      (Quadro RTX 8000; from paper_runs/)
 #   sbatch -p gpu      --export=ALL,PLAT=a100 cluster/5_1_device.sbatch      (A100)
