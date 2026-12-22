@@ -70,7 +70,7 @@ from GeoHawk.simulations.common.capabilities import engine_capabilities
 
 PDE_TYPES = {
     # Explicit names pin a FIXED implementation forever; the alias 'cpml' FLOATS and
-    # always resolves to the fastest member (naming ruling 2026-08-19, as in Maxwell).
+    # always resolves to the fastest member.
     # type1 = full-grid single-buffer psi; type2 = SLAB psi (Functions on the
     # PMLSubDomains' own SubDimensions, per-axis middle-form Inc corrections).
     'cpml_type1': 'elastic_equations_CPML',
@@ -84,7 +84,7 @@ PDE_TYPE_ALIASES = {'cpml': 'cpml_type2'}
 _SLAB_PSI_TYPES = ('cpml_type2',)
 
 
-#: Which engine class marches which material (ENGINE-SPLIT elastic, user ruling 2026-10-16): the material's
+#: Which engine class marches which material: the material's
 #: ENGINE_PACKAGE names its folder, this table the class to use there. Text for the refusal message only;
 #: nothing is imported from it.
 _ENGINE_CLASS_OF_PACKAGE = {
@@ -97,7 +97,7 @@ class _ElasticEngineBody:
     """The forward modelling of the elastic engine, shared by the two engine classes ``ElasticDevito``
     (isotropic rock, this file) and ``ElasticVTIDevito`` (VTI rock, ``simulations/elastic_vti/forward.py``).
 
-    Not an engine itself (ENGINE-SPLIT elastic, user ruling 2026-10-16): the update equations do not
+    Not an engine itself: the update equations do not
     depend on the material family (they read the stiffness slots c11 ... c66 that both material classes
     provide), so the constructor and the forward verb are written once here. Each engine class adds the
     material class it accepts (``MATERIAL``) and its other verbs from its own folder.
@@ -106,7 +106,7 @@ class _ElasticEngineBody:
     def __init__(self, grid, materials, *, pde_type='cpml', space_order=4,
                  pml=None, boundary_condition=None, dtype='float32', cpml_plus_extra=1,
                  autotune=False, opt_options=None):
-        # THE ENGINE CLASS DECIDES WHICH MATERIAL IT MARCHES (ENGINE-SPLIT elastic, user ruling 2026-10-16):
+        # THE ENGINE CLASS DECIDES WHICH MATERIAL IT MARCHES:
         # ElasticDevito takes the isotropic MaterialGrid, ElasticVTIDevito the MaterialGridVTI. The material
         # says which folder it belongs to (ENGINE_PACKAGE); the wrong one is refused here, by name.
         if getattr(materials, 'ENGINE_PACKAGE', None) != self.MATERIAL.ENGINE_PACKAGE:
@@ -126,7 +126,7 @@ class _ElasticEngineBody:
         pml = parse_boundary_condition(pml, boundary_condition)
         # Private padded copies: the engine NEVER mutates caller objects.
         self.grid = copy.deepcopy(grid)
-        # GRID_ORIGIN_ABSOLUTE (user ruling 2026-10-20): station coordinates are ABSOLUTE, in the
+        # GRID_ORIGIN_ABSOLUTE: station coordinates are ABSOLUTE, in the
         # frame of the grid the caller built; keep that grid's origin (before any padding) so
         # every verb can take it off the stations (common.forward_utils.to_placement_frame).
         self._model_origin = tuple(float(o) for o in self.grid.origin)
@@ -205,7 +205,7 @@ class _ElasticEngineBody:
         # origin, then shift by the absorbing layer); the one conversion every engine shares.
         a = _to_placement_frame(acq, self._model_origin, (self.pml,), self.grid.spacing)
         _refuse_stations_outside_the_grid(a, self.grid, 'sparse entry')   # O122: no silent off-grid station
-        # B1 (user ruling 2026-10-21): a station must lie inside the PHYSICAL model -- refused by name in
+        # B1: a station must lie inside the PHYSICAL model -- refused by name in
         # the absorbing layer (checked in absolute coordinates, after the grid check, so a station off the
         # grid altogether keeps that refusal and its wording).
         _refuse_stations_outside_the_model(
@@ -271,14 +271,14 @@ class _ElasticEngineBody:
         # own message first. Pure validation: a run without a capture is unchanged.
         plane_wave = _resolve_wavefield_injections(wf_in, engine='elastic')
         if plane_wave is not None and plane_wave.kind == 'standing_mode':
-            # kind='standing_mode' is the Maxwell engine's (user ruling 2026-10-20); this
+            # kind='standing_mode' is the Maxwell engine's; this
             # engine's seeder would otherwise misread it (MAXWELL_EH_PRELOAD).
             raise ValueError(f"{type(self).__name__}: PlaneWaveInjection(kind='standing_mode') "
                              f"is implemented for the Maxwell engine only (MaxwellDevito); "
                              f"the elastic engine does not seed it. For Maxwell runs see also "
                              f"WavefieldState.")
         if plane_wave is not None and plane_wave.kind == 'plane_wave':
-            # ELASTIC-PLANEWAVE-REFUSE (user ruling A, 2026-10-21). kind='plane_wave' describes a
+            # ELASTIC-PLANEWAVE-REFUSE. kind='plane_wave' describes a
             # travelling wave by TWO fields tied by one impedance eta (the electromagnetic E/H
             # pair). An elastic plane wave involves up to nine fields (three particle velocities,
             # six stresses) and its polarization, so that form cannot express it; the elastic
@@ -293,7 +293,7 @@ class _ElasticEngineBody:
                 f"velocity and stress fields; for a single standing mode in one field use "
                 f"kind='cosine'.")
         if wf_in and (cp_out or bd_out):
-            # SEED-ON-CAPTURE-REFUSE (user ruling 2026-10-20, "refuse by name"). The checkpoint
+            # SEED-ON-CAPTURE-REFUSE. The checkpoint
             # branch below returns before wavefield_injections is read, and the band saver
             # (elastic_forward_save_band_chunked) never calls seed_elastic_plane_wave, so a seeded
             # capture used to return normally with the seed silently dropped (measured on
@@ -320,7 +320,7 @@ class _ElasticEngineBody:
                 f"{_capture}: the capture march does not load an initial field, so the store "
                 f"would silently hold the wavefield of the sources alone. {_advice}; capturing a "
                 f"seeded run is not supported.")
-        # O113: a capture run's checkpoint / band store requests are checked at entry by the one rule (devito_utils.
+        # a capture run's checkpoint / band store requests are checked at entry by the one rule (devito_utils.
         # storage_request_dtype): a snapshot request means what it means on the forward run
         # (None follows the engine, narrower is honoured on the way out, wider is refused);
         # a checkpoint or band store is kept at the engine's precision and any other request

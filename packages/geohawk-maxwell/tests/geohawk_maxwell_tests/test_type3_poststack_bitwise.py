@@ -102,13 +102,13 @@ def _section():
 
 
 def _single_threaded_marches():
-    """Pin the two migrations to ONE thread, and record what every march actually received (O111).
+    """Pin the two migrations to ONE thread, and record what every march actually received.
 
     WHY. The Gaussian-footprint injection is a multithreaded scatter whose float32 sums land in an
     order that is not fixed between runs: on a CPU session with 4 threads the SAME variant migrated
     twice already differs by 7.3e-7 relative (79030 of 110592 samples), while with one thread, or with
-    point injection, both type1/type1 and type1/type3 are bitwise
-    (GPR_FWI_WORKSPACE/evidence_type3_cpu_red/DIAG.md). The footprint is one of the glacier conditions
+    point injection, both type1/type1 and type1/type3 are bitwise.
+    The footprint is one of the glacier conditions
     this gate exists for, so it is kept and the thread count is fixed instead -- as the gate's own
     design already said ("runs it there, single-threaded") but did not enforce.
 

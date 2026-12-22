@@ -52,7 +52,7 @@ __all__ = ['ENGINES', 'DISTRIBUTIONS', 'REQUIRES', 'DEFINING_MODULE', 'EngineNot
 ENGINES = ('acoustic', 'acoustic_vd', 'elastic_iso', 'elastic_vti', 'elastic_tti', 'maxwell', 'telegrapher')
 
 #: The installable part ("distribution") that brings each engine's forward modelling, by the names
-#: the user chose for them (2026-10-23). The inversion tools of an engine (Born modelling, gradients,
+#: listed below. The inversion tools of an engine (Born modelling, gradients,
 #: Jacobians) come in a second part, ``<distribution>-inversion``.
 DISTRIBUTIONS = {
     'acoustic': 'geohawk-acoustic',
@@ -109,7 +109,7 @@ def _find_spec(name):
         # Only "the module we asked about, or a package above it, is not there" means "not installed".
         # Any other missing module was imported by an engine file that IS present (for example an
         # engine's __init__.py importing a module that does not exist): that file is broken, and the
-        # error must reach the user unchanged (P1-e r2, reviewer M1).
+        # error must reach the user unchanged.
         parts = name.split('.')
         if e.name in {'.'.join(parts[:k]) for k in range(1, len(parts) + 1)}:
             return None
@@ -123,7 +123,7 @@ def is_installed(engine, module=None):
     (:data:`DEFINING_MODULE`, ``forward.py``; and, for an engine listed in :data:`REQUIRES`, for
     the engines it is built on). A folder alone is not an engine: a partial copy of GeoHawk can hold
     an engine folder with only a README or with a few files another part needed, and Python then
-    finds the folder as a "namespace package" although the engine cannot run (P1-e r3, reviewer R1).
+    finds the folder as a "namespace package" although the engine cannot run.
     ``is_installed('maxwell', 'jacobian_time')`` asks in addition for that one file (an inversion
     module comes with the engine's inversion part, which may be installed separately). An unknown
     engine name is an error, not False: a typing mistake must not look like a missing engine."""

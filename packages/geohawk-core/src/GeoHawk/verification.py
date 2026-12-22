@@ -91,9 +91,7 @@ Notes for maintainers
 Rules 1 and 2 were measured on 2026-08-24 (acoustic). The verb-level floors measured then:
 float64 2.2e-16 (tolerance 1e-12 used at the time), float32 about 1.5e-6 (tolerance 1e-4). The
 thresholds the code applies now are DEFAULT_TOL below (1e-13 / 1e-5).
-The full failure-signature table is in the workspace tutorial
-GPR_FWI_WORKSPACE/jacobian_time_acoustic/acoustic_adjoint_tutorial.pdf, section 7.8 (outside
-this repository); the assertion messages below still cite it.
+The diagnostic messages refer to a separate development tutorial on failure signatures.
 """
 
 from dataclasses import dataclass

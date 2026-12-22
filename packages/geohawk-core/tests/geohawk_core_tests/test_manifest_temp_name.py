@@ -29,7 +29,7 @@ The concurrency gate reproduces the NFS case on one machine: two processes are m
 same pid (``os.getpid`` patched), write the same file at the same moment, and wait for each other
 between writing and renaming (a file handshake), so both temporary files exist before either
 rename. Both writes must succeed and the final file must load whole, as one of the two writes. On
-the base the second rename failed every time (measured, evidence_PID_TEMP_NAME/).
+the base the second rename failed every time (measured).
 """
 import os
 import subprocess

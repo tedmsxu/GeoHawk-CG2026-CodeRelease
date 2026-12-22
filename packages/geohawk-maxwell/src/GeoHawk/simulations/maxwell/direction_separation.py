@@ -58,7 +58,7 @@ companion fields cannot follow (a seeded starting field, a slice injection, no s
 Notes for maintainers
 ---------------------
 * Moved here from maxwell/forward_utils.py, forward_propagators.py and forward.py by
-  MAXWELL-HILBERT-SPLIT (user ruling 2026-10-21), as a pure move: the code is unchanged, the
+  MAXWELL-HILBERT-SPLIT, as a pure move: the code is unchanged, the
   compiled operators are byte-identical. The generic FIR kernel stays in devito_utils.
 * Forward modelling imports this file (the option belongs to the forward verb), so a release
   that ships Maxwell forward modelling must ship this file too.
@@ -228,7 +228,7 @@ def _hilbert_source_and_direction_terms(sources, sim_dtype, grid, field_map_H, d
     # Inject f_H = Im(hilbert(f)) into the U_H field set (same locations, Hilbert wavelet).
     # field_map_H / Ey_H come from build_hilbert_field_set (called by the executor before this).
     from scipy.signal import hilbert as _scipy_hilbert
-    # O106: the Hilbert transform is linear in time, so a SharedWaveform's transform is the
+    # the Hilbert transform is linear in time, so a SharedWaveform's transform is the
     # same amplitudes on the transformed wavelet.
     payload_dtype = source_payload_dtype(sources, sim_dtype)      # O108
     wf_H = {c: (SharedWaveform(np.imag(_scipy_hilbert(np.asarray(w.wavelet, np.float64))).astype(payload_dtype),
@@ -262,13 +262,13 @@ def _refuse_source_hilbert_with_injections(plane_wave, initial_state, inject_sli
     MAXWELL-HILBERT-SPLIT. Called there for the cpml_type1/2/3 executor only, at the same place
     as before, so the order of the refusals is unchanged.
     """
-    # MAXWELL-SEED-HILBERT-REFUSE (user ruling 2026-10-21, option A: refuse by name).
+    # MAXWELL-SEED-HILBERT-REFUSE.
     # source_hilbert marches a second, "companion" field set holding UH, the time-Hilbert
     # transform of the ordinary field U (= Ey); the down/up split Udown = (U - Hz[UH])/2,
     # Uup = (U + Hz[UH])/2 is only right if UH really is the Hilbert transform of U. Only the
     # SOURCE is copied into the companion. A starting field (seed) or a plane written in
     # mid-run (slice injection) goes into the ordinary fields alone, so UH misses it.
-    # Measured on 3cf3881 (evidence_MAXWELL_SEED_HILBERT): the seed's or slice's part of UH
+    # Measured on 3cf3881: the seed's or slice's part of UH
     # was exactly 0.0, and Udown and Uup each got half of U (0.50 of max|U| wrong for a one-way
     # plane wave). Only this executor (cpml_type1/2/3) implements source_hilbert. Every
     # other pde_type refuses source_hilbert itself in run_forward, and that message stays first.

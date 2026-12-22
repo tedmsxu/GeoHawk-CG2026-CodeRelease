@@ -16,12 +16,11 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""O123 (architect ruling): the sub-point integrators take a length-adaptive Gauss-Legendre order,
+"""O123: the sub-point integrators take a length-adaptive Gauss-Legendre order,
 n = max(32, ceil(8 L)) points on a piece of L cells (floor 16 in v1; 32 since v2, see the random arm). Gate: the normalised weights move by <= 1e-12
 (absolute) when every order is doubled (n vs 2n, gl_mult=2 -- a test-only evaluation).
 
-Old rule (fixed 32 points), measured on 49c5fcf before the change (evidence_O123_adaptive_gl,
-premeasure_old_rule*.log): a Kaiser r=6 segment of 90 cells moved by 9.4e-11 at 45 deg and 2.1e-10 at
+Old rule (fixed 32 points), measured on 49c5fcf before the change: a Kaiser r=6 segment of 90 cells moved by 9.4e-11 at 45 deg and 2.1e-10 at
 315 deg when doubled (ACM, M1s4 element 18: 2.11e-10); a tilted 3-D disc of 16 cells by 1.6e-10, a box of
 24 x 8 by 3.3e-11; an in-plane disc of radius 11 by 2.6e-11. Small elements and r=4 were already
 converged. The strike (fixed GL16) must fail the same check."""
@@ -134,8 +133,8 @@ def test_g4_strike_disc_plane_fixed_16_points_fails_the_gate():
     assert dm > GATE
 
 
-# ---------------------------------------------------------------- v2 (architect, after review round 1)
-# Random orientations with a FIXED seed: the reviewer found landed B2 (fixed GL32) off by 1.7e-7 at a
+# ---------------------------------------------------------------- v2
+# Random orientations with a FIXED seed: fixed GL32 was off by 1.7e-7 at a
 # tilted 24 x 8 box (tilt 31, azimuth 17.3, roll 23; 2.7e-5 relative), an orientation the hand-picked
 # arms above had missed. The draw is reproducible; a failure prints its angles.
 SEED = 20261006
@@ -155,7 +154,7 @@ def _random_angles_2d():
 
 RANDOM_3D = _random_orientations()
 RANDOM_2D = _random_angles_2d()
-WORST_KNOWN = (31.0, 17.3, 23.0)       # reviewer, O123 round 1: GL32 vs GL64 1.74e-7 (this centre), O123 4.0e-16
+WORST_KNOWN = (31.0, 17.3, 23.0)       # GL32 vs GL64 1.74e-7 (this centre), O123 4.0e-16
 
 
 @pytest.mark.parametrize("r", [4, 6])

@@ -102,7 +102,7 @@ configuration['log-level'] = os.environ.get('DEVITO_LOGGING', 'WARNING')
 
 PDE_TYPES = {
     # Explicit names pin a FIXED implementation forever; the alias 'cpml' FLOATS and
-    # always resolves to the fastest member (naming ruling 2026-08-19, as in Maxwell).
+    # always resolves to the fastest member.
     # type1 = double-buffer full-grid phi/psi; type2 = single-buffer SLAB phi/psi with
     # whole-grid sweeps and per-axis Inc corrections (the gradient intermediate A stays
     # double-buffered in both -- it is stencil-read by the divergence pass).
@@ -152,7 +152,7 @@ class AcousticDevito(*engine_capabilities('acoustic')):
         pml = parse_boundary_condition(pml, boundary_condition)
         # Private padded copies: the engine NEVER mutates caller objects.
         self.grid = copy.deepcopy(grid)
-        # GRID_ORIGIN_ABSOLUTE (user ruling 2026-10-20): station coordinates are ABSOLUTE, in the
+        # GRID_ORIGIN_ABSOLUTE: station coordinates are ABSOLUTE, in the
         # frame of the grid the caller built; keep that grid's origin (before any padding) so
         # every verb can take it off the stations (common.forward_utils.to_placement_frame).
         self._model_origin = tuple(float(o) for o in self.grid.origin)
@@ -187,7 +187,7 @@ class AcousticDevito(*engine_capabilities('acoustic')):
         # origin, then shift by the absorbing layer); the one conversion every engine shares.
         a = _to_placement_frame(acq, self._model_origin, (self.pml,), self.grid.spacing)
         _refuse_stations_outside_the_grid(a, self.grid, 'sparse entry')   # O122: no silent off-grid station
-        # B1 (user ruling 2026-10-21): a station must lie inside the PHYSICAL model -- refused by name in
+        # B1: a station must lie inside the PHYSICAL model -- refused by name in
         # the absorbing layer (checked in absolute coordinates, after the grid check, so a station off the
         # grid altogether keeps that refusal and its wording).
         _refuse_stations_outside_the_model(
@@ -228,7 +228,7 @@ class AcousticDevito(*engine_capabilities('acoustic')):
                                     max_entries=1)
         fq_out = _normalize_channel(frequency_wavefield_extractions,
                                     'frequency_wavefield_extractions', max_entries=1)
-        # O113: a capture run's checkpoint / band store requests are checked at entry by the one rule (devito_utils.
+        # a capture run's checkpoint / band store requests are checked at entry by the one rule (devito_utils.
         # storage_request_dtype): a snapshot request means what it means on the forward run
         # (None follows the engine, narrower is honoured on the way out, wider is refused);
         # a checkpoint or band store is kept at the engine's precision and any other request

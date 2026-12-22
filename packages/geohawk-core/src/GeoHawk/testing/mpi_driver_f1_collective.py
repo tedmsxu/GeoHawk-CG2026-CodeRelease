@@ -22,7 +22,7 @@ test_injection_coloring.py under `mpirun -n 3` with a timeout, by its module nam
 
     DEVITO_MPI=1 mpirun -n 3 python -m GeoHawk.testing.mpi_driver_f1_collective <out.npz> <mode> [engine]
 
-WHY IT LIVES IN GeoHawk.testing (toolbox P2 rehearsal 1; architect ruling E3/E4). It was
+WHY IT LIVES IN GeoHawk.testing. It was
 tests/GeoHawk/simulations/mpi_drivers/driver_f1_collective.py, started by its file path from the test. When
 GeoHawk is split into distributions the test and the driver were placed in different test folders, and the path
 named a file that was not there ("No such file"). A driver started from more than one place, or whose place can
@@ -34,7 +34,7 @@ distribution.
 engine = 'acoustic' (default) or 'acoustic_vd'. acoustic scales the injection by the node's velocity,
 so a split decision trips O154's node-sampling gather (an error on every rank); acoustic_vd injects
 pressure with a bare time step (no material), so a split decision goes straight to the sparse exchange
-between ranks -- the reviewer's hang. Both are the same defect; the gate covers both symptoms.
+between ranks. Both are the same defect; the gate covers both symptoms.
 2-D, spacing 2**-4 m (a power of two), 24 x 8 model + CPML 4, split along x on 3 ranks; a
 lattice of 16 x 4 point sources exactly on nodes, spanning the rank boundaries (so every rank holds
 points and the colour objects, if any, are exchanged between ranks). Modes:
@@ -58,7 +58,7 @@ H, NX, NZ, W = 2.0 ** -4, 24, 8, 4
 #: conformance mark set: test_injection_coloring.py hands it to GeoHawk.testing.conformance, so a case whose
 #: engine is not installed is skipped by name, and the two engine loads below (engine_module('acoustic', ...),
 #: engine_module('acoustic_vd', ...)) are that enumeration, not a dependency of the core distribution
-#: (toolbox P1-e, architect ruling (a); checked by test_distribution_graph.py).
+#: (checked by test_distribution_graph.py).
 ENGINE_OF = {'acoustic': 'acoustic', 'acoustic_vd': 'acoustic_vd'}
 
 

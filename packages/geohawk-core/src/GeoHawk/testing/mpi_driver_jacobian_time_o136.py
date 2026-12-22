@@ -32,7 +32,7 @@ CHECK that the processes disagreed instead of assuming it).
 
 Fixture: 2-D, 24 x 24 model cells, dx = 2^-4 exactly (every station on a node, so the O125
 rank-local-origin rounding cannot enter), CPML 6 cells on all four faces, space_order 4: padded 36 x 36,
-split 18/18 at 2 processes and 12/12/12 at 3 along x, every absorbing layer inside one process (O129).
+split 18/18 at 2 processes and 12/12/12 at 3 along x, every absorbing layer inside one process.
 The source and two receivers sit in the first model cells (process 0); the third receiver sits at
 model x = 20 (padded 26), i.e. on the LAST process -- so the receiver gather is exercised from a
 process other than 0.
@@ -46,7 +46,7 @@ Every process builds J, applies it to the same dm and r, and sends rank 0 what i
 inner products, its W, which cells it owns. Rank 0 writes one npz. An exception is caught and sent too,
 so every process finishes the same way (a refusal shows as err on every rank, a hang as a timeout).
 
-WHY IT LIVES IN GeoHawk.testing (toolbox P2 rehearsal 1; architect ruling E3/E4). It was
+WHY IT LIVES IN GeoHawk.testing. It was
 tests/GeoHawk/simulations/mpi_drivers/driver_jacobian_time_o136.py, started by its file path; the
 frequency-domain driver (mpi_driver_dft_jacobian_mpi) copies its O156 sampler pattern. Once GeoHawk is split into
 distributions a path next to one test is wrong for another place, so the driver is a module of the installed
@@ -66,12 +66,12 @@ EPS0, MU0 = 8.8541878128e-12, 1.25663706212e-6
 SRC_IK = (3, 2)
 REC_IK = [(1, 4), (20, 4), (2, 1)]          # (20, 4) lies on the last process at 2 and 3 processes
 #: S/m. sigma*dt/eps ~ 0.1 on this grid: clearly conductive. The value measured 7-8% off one process in
-#: the engine's adjoint under MPI before the O156 repair (evidence_O136_P4b/rebase_win4, evidence_O156).
+#: the engine's adjoint under MPI before the O156 repair.
 SIGMA_CONDUCTIVE = 0.04
 #: The engines this driver runs, per `engine` argument (engine registry names): its conformance mark set.
 #: test_mpi_jacobian_time_acoustic_telegrapher.py hands it to GeoHawk.testing.conformance (a case whose engine,
 #: or that engine's jacobian_time module, is not installed is skipped by name), so the engine loads below are
-#: enumeration, not a dependency of the core distribution (toolbox P1-e, architect ruling (a)).
+#: enumeration, not a dependency of the core distribution.
 ENGINE_OF = {'acoustic': 'acoustic', 'telegrapher': 'telegrapher'}
 
 

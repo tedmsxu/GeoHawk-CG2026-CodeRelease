@@ -727,7 +727,7 @@ class HertzianDipole3D:
 
             # Zero THIS source's field at its own position (the point-dipole field is infinite
             # there). Only this source's contribution is zeroed: the other sources' field at that
-            # grid node is finite and must be kept (O144).
+            # grid node is finite and must be kept.
             Er_k[singular_mask]     = 0.0
             Etheta_k[singular_mask] = 0.0
 
@@ -735,7 +735,7 @@ class HertzianDipole3D:
             # superpose. Er and Eθ are spherical components measured in each source's own frame
             # (r points away from that source), so only the Cartesian Ez of different sources may
             # be added point by point; rotating the summed Er/Eθ with a single θ (the base code
-            # used the last source's) is wrong as soon as there are two sources (O144).
+            # used the last source's) is wrong as soon as there are two sources.
             Er_total     += Er_k
             Etheta_total += Etheta_k
             Ez_total     += Er_k * np.cos(theta) - Etheta_k * np.sin(theta)
@@ -818,7 +818,7 @@ class LossyHertzianDipole3D(HertzianDipole3D):
     ---------------------
     * The 3.6e-4 / 3.5e-4 agreement was measured by the docstring package DOCS_BENCH,
       2026-10-07.
-    * The three refusing methods replace a silent loss-free fallback (O142).
+    * The three refusing methods replace a silent loss-free fallback.
     """
 
     def __init__(self, epsilon: float, mu: float, sigma: float, dl: float = 1.0):
@@ -908,7 +908,7 @@ class LossyHertzianDipole3D(HertzianDipole3D):
             receivers.waveforms[component] = result_arr.copy()
         return {'t_array': t_array, 'waveforms': result_arr, 'component': component}
 
-    # O142: only the Cartesian Ez trace has a lossy (frequency-domain) formula in this class.
+    # only the Cartesian Ez trace has a lossy (frequency-domain) formula in this class.
     # The three methods below exist to REFUSE, not to compute. Without them Python would quietly
     # use the parent's loss-free versions, which know nothing about sigma: a user asking for the
     # radial field Er in a medium with sigma = 0.05 S/m would get the field of a perfect insulator,
@@ -1241,7 +1241,7 @@ class FresnelPlanarInterface:
         Notes for maintainers
         ---------------------
         * The two refusals and the t0 time axis replace a silent fallback that ignored sigma,
-          kept only Re(R) beyond the critical angle and returned k*dt (O143).
+          kept only Re(R) beyond the critical angle and returned k*dt.
         """
         src = np.asarray(sources.locations, dtype=np.float64)
         rec = np.asarray(receivers.locations, dtype=np.float64)
@@ -1249,7 +1249,7 @@ class FresnelPlanarInterface:
             raise ValueError("reflected_trace_ray supports a single source point.")
         s = src[0]
 
-        # O143: this ray prediction multiplies the image-source trace by ONE real number per
+        # this ray prediction multiplies the image-source trace by ONE real number per
         # receiver, R(theta_i) taken at no particular frequency. That is exact only when R is
         # real and frequency independent, i.e. both media are perfect insulators (sigma = 0) and
         # the ray arrives below the critical angle. With conduction R depends on frequency (and
@@ -1295,7 +1295,7 @@ class FresnelPlanarInterface:
 
         # Time axis of the trace: absolute times t0 + k*dt, the same axis as the source waveform
         # (sources.t0 is the time of sample 0). The base code returned k*dt, i.e. it dropped t0,
-        # so for t0 != 0 every arrival was read at the wrong time (O143).
+        # so for t0 != 0 every arrival was read at the wrong time.
         return {'t_array': img_res['t_array'], 'waveforms': out, 'theta_deg': theta_deg}
 
 

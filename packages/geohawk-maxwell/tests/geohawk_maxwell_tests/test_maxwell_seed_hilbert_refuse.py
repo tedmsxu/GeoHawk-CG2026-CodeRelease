@@ -16,8 +16,7 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""source_hilbert cannot be combined with a seed or a slice injection: MAXWELL-SEED-HILBERT-REFUSE
-(user ruling 2026-10-21, option A, "refuse by name").
+"""source_hilbert cannot be combined with a seed or a slice injection.
 
 WHAT source_hilbert DOES. With ``source_hilbert=True`` the 3-D Maxwell engine marches a SECOND,
 "companion" set of fields beside the ordinary one. The companion is driven by the Hilbert transform
@@ -29,7 +28,7 @@ up-going parts: Udown = (U - Hz[UH]) / 2 and Uup = (U + Hz[UH]) / 2.
 THE SILENT WRONG RESULT THIS FILE PINS. Only the SOURCE is copied into the companion. A starting
 field (``wavefield_injections``: PlaneWaveInjection 'cosine' / 'plane_wave' / 'standing_mode' or a
 WavefieldState) and a plane written in during the run (``slice_injections``) go into the ordinary
-fields only, so the companion never sees them. Measured on 3cf3881 (evidence_MAXWELL_SEED_HILBERT):
+fields only, so the companion never sees them. Measured on 3cf3881:
 the part of UH caused by the seed or by the slice was exactly 0.0, and the part of Udown and of Uup was
 exactly half of U each, instead of the directional split. For a one-way plane wave, the wrong-direction
 output read 0.50 of max|U| where it should read 0.002. Udown + Uup still equals U, so nothing looks wrong.

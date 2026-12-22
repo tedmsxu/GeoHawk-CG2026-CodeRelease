@@ -54,7 +54,7 @@ from GeoHawk.testing.tinycase import MD, EPS0, MU0, ricker
 PEC_PAIR = 1e-11           # PEC box mirror pair equality (measured ~1e-15, fp64)
 RAW_ASYM_FLOOR = 1e-4      # raw truncation must FAIL symmetry by at least this
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate
@@ -96,7 +96,7 @@ def _gm(shape=(24, 24, 24), dx=0.03):
 
 
 def test_pecparams_lives_with_the_maxwell_engine_and_the_engine_refuses_foreign_classes():
-    """O103 (user ruling 2026-10-03): PECParams is defined in maxwell/forward.py, not re-exported by
+    """O103: PECParams is defined in maxwell/forward.py, not re-exported by
     containers; a RigidWallParams handed to Maxwell is refused with the accepted names."""
     with pytest.raises(ImportError):
         from GeoHawk.containers import PECParams as _moved  # noqa: F401
@@ -158,7 +158,7 @@ def test_shell_painting_on_padded_grid():
     solver = MD.MaxwellDevito(g, m, boundary_condition=[pml, pec],
                               space_order=4, dtype="float64")
     s = solver.materials.sigma
-    # The wall grows the grid OUTWARD like the PML does (user ruling 2026-10-02): x and y
+    # The wall grows the grid OUTWARD like the PML does: x and y
     # gain 2+2 wall cells, z gains 4+4 absorber cells, and the 24^3 model is all still there.
     assert solver.grid.shape == (28, 28, 32)
     assert s.shape == (28, 28, 32)
@@ -182,7 +182,7 @@ def test_width_default_is_half_space_order():
 
 
 def test_wall_grows_outward_and_never_consumes_model_cells():
-    """User ruling 2026-10-02: a boundary condition must never take cells from the model.
+    """A boundary condition must never take cells from the model.
 
     Before that date the shell was painted over the outermost model cells, so a 6-cell axis
     with a 3-cell wall on each side was REFUSED ('too few cells for a shell plus an

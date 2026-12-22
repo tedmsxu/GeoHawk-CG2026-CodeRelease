@@ -399,7 +399,7 @@ def test_inherited_shell_thickness_is_retargeted_at_the_running_order():
     assert resolve_band_width(BoundaryBandParams(fd_order=8, band_width=4), 8,
                               engine='maxwell') == 4            # same numbers, different engine
 
-    chosen = BoundaryBandParams(fd_order=4, band_width=4)       # user CHOSE 4
+    chosen = BoundaryBandParams(fd_order=4, band_width=4)       # Explicit selection
     assert not chosen.band_width_is_default
     with pytest.raises(ValueError, match="thinner than the reverse stencil"):
         resolve_band_width(chosen, 22, engine='test')           # never silently grown
@@ -545,7 +545,7 @@ def test_seed_trim_roundtrips_and_legacy_manifests_read_as_untrimmed(tmp_path):
 
 @requires_engines(('acoustic_vd', 'acoustic'))  # runs this engine (these engines); skipped by name when absent (M0)
 def test_a_legacy_store_without_engine_tag_is_still_refused_on_its_roster(tmp_path):
-    """THE load-bearing O15 criterion (hub, 2026-09-02): a LEGACY manifest -- no engine field at
+    """A LEGACY manifest -- no engine field at
     all -- whose components/seed_levels do not match the consumer must be refused. Adding the
     engine field cannot satisfy this; only checking the roster against the CONSUMER can. Built
     from a real acoustic_vd store with the 'engine' and 'material_folding' keys physically

@@ -16,8 +16,7 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""O165-A gate 3 helper: the reviewer's source-side Taylor probe (rv03, recheck_reviewer_dropbox57/
-O165Bv2_20261010_0740/probe/probe_src.py), as functions.
+"""Source-side Taylor test helpers.
 
 WHAT IT MEASURES. A point source between grid nodes is shared among the nodes around it. If the time Jacobian
 J is the derivative of the forward F, then changing the ground at ONE of those nodes by d * h gives

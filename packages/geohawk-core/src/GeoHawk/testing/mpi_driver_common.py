@@ -18,7 +18,7 @@
 
 """Shared by the `mpirun` drivers of the simulation tests (tests/GeoHawk/simulations/mpi_drivers/). Not a
 pytest module, not library code: a shared test helper (GeoHawk.testing). It was mpi_drivers/mpi_driver_common.py
-until P2-prep-4b (architect ruling E2, rehearsal 1): drivers of eight future distributions import it, so it lives
+until P2-prep-4b: drivers of eight future distributions import it, so it lives
 where every distribution can import it.
 
 TWO devito/MPI init-order facts live here, because both cost a debugging session and neither is

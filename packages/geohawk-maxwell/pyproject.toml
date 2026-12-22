@@ -1,12 +1,10 @@
-# Generated from this snapshot ownership and dependency plan; P2 source installation.
-# The skeleton version is retained; this is not the P3 publication pipeline.
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "geohawk-maxwell"
-version = "0.3.0"
+version = "0.3.1"
 description = "A Python package for signal processing, simulation, migration and FWI."
 requires-python = ">=3.10"
 authors = [{"name" = "Dr. Linan XU", "email" = "geohorst.openscience@gmail.com"}]

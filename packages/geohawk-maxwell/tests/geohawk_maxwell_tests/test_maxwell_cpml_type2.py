@@ -2,7 +2,7 @@
 # This file is part of GeoHawk (AGPL-3.0-or-later; see the LICENSE file at the repository root).
 """Gates for the slab-psi type2 generation (2026-08-19): 'tm_cpml_type2' (2D TM) and
 'cpml_type2' (3D), the psi stored on the PMLSubDomains' own SubDimensions instead of
-full-grid arrays. NAMING RULING: the aliases 'cpml'/'tm' FLOAT to one member of their
+full-grid arrays. The aliases 'cpml'/'tm' FLOAT to one member of their
 family -- today the single-slot type3 members (half the field memory) ('cpml_type3', 'tm_cpml_type3'), see test_tm_cpml_type3.py -- and
 test_aliases_resolve_to_the_type2_members pins the alias contract.
 
@@ -37,7 +37,7 @@ from GeoHawk.testing.maxwell_cpml_type2_fixtures import (  # noqa: F401  (moved 
     _truth)
 
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate
@@ -276,9 +276,9 @@ def test_cpml_type2_3d_source_hilbert_matches_type1():
 
 
 def test_aliases_resolve_to_the_type2_members():
-    """'cpml' and 'tm' float to one member of their family (naming ruling 2026-08-19).
+    """'cpml' and 'tm' float to one member of their family.
 
-    The name is historical: since item 18 'cpml' and since TM_CPML_TYPE3 (2026-10-18, user ruling)
+    Both 'cpml' and
     'tm' resolve to the single-slot type3 members, not to type2. Kept under its old name so the
     test id does not change; the assertions are the current ones."""
     sol3, _, _ = _case3d('cpml')
@@ -347,8 +347,7 @@ def test_slab_psi_topology_accepts_any_split():
     MPI+OpenACC (MPI_3RANK_COLLAPSE.md). The anchored-Inc fix (AnchoredPMLIncRegion)
     removed the middle form and the measured pathology with it (verdict matrix in the
     same ledger: 60.5 s -> 3.9 s at 3 ranks, 2-rank tier and numerics untouched), so the
-    formerly-refused topologies below are now positive assertions. Red->green archived in
-    GPR_FWI_WORKSPACE/mpi_pml_anchor/evidence/: this exact test FAILS on the pre-
+    formerly-refused topologies below are now positive assertions. This test fails on the pre-
     retirement tree (both pytest.raises arms) and passes after. If a refusal ever comes
     back here, that is a NEW contract -- it needs its own ledger entry, not a revert.
     Tested against a stub distributor, so no mpirun is needed to keep the contract pinned."""

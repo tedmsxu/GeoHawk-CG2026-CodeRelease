@@ -295,7 +295,7 @@ def run_forward_save_band_chunked(ws, eqs, grid, sources, dFD, bw, sim_dtype):
         components=('p',),                              # engine pins the component set
         seed_levels=2,                                  # 2nd-order-in-time: two seed levels
         variant='acoustic_cpml',
-        engine='acoustic',                              # store identity (O15)
+        engine='acoustic',                              # store identity
         fd_order=int(dFD.get('FD_space_order', 2)),
         band_width=band_width,
         strip_extension=int(getattr(bw, 'strip_extension', 0)),   # O19 (0 for a shell)
@@ -569,7 +569,7 @@ def checkpoint_source_wavefield(dFD, grid, materials, sources, sim_dtype, c=None
         backend=checkpoint_backend, directory=checkpoint_dir,
         decomposition=local_field_decomposition(state_fields[0], _active_shape),
         time_frames=2, time_modulo=3)
-    # O136 P4b: inside a rank_local_memory_storage scope (a Jacobian builder asking for internal
+    # inside a rank_local_memory_storage scope (a Jacobian builder asking for internal
     # storage), record where this rank's block of 'p' sits; the emitted frames are that block.
     # A no-op outside a scope; the public verb refuses MPI frames before reaching here.
     record_rank_local_boxes({'p': p}, ['p'])
@@ -619,7 +619,7 @@ def checkpoint_source_wavefield(dFD, grid, materials, sources, sim_dtype, c=None
         # The store restores through each rank's local view; at one rank it restores the same two
         # p frames (t, t-1) and the memory fields that the host copy did (the third p slot is
         # overwritten before it is read by the leapfrog), so the frames are bitwise unchanged
-        # (gate G7/G8 of evidence_O136_P4b).
+        # (gate G7/G8).
         revolve_sweep(op, state_fields, nt, int(c), grid.dt, emit, store=_store, stats=stats)
     mpi_print(f"  Acoustic checkpointing (revolve, host full-state): c={c}, peak {stats['peak']} live, "
               f"recompute {stats['recompute']} steps (nt={nt}), active_dims={ad}; {time.time()-t0:.2f} s")

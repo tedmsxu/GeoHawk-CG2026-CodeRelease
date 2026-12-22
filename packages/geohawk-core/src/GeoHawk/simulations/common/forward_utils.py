@@ -110,13 +110,12 @@ def run_chunked_band_save(*, grid, bw, sim_dtype, n_comp, n_band,
     bit-compare of the dedup migration."""
     nt = int(grid.nt)
     n_chunk = min(int(bw.n_chunk), nt)
-    # MPI DISCIPLINE (BAND-MANIFEST-RACE, 2026-10-14; architect design ARCHITECT_DESIGN_20261014).
+    # MPI DISCIPLINE.
     # Under MPI every rank (one process per piece of the model) runs this loop, and every
     # op.apply inside `apply_chunk` contains a halo exchange: each rank waits there for the
     # strip of grid points its neighbours send. If ONE rank raises before an apply, the others
     # wait for it forever -- the job hangs instead of failing (measured: rank 0 raised
-    # FileNotFoundError at the manifest delete below while rank 1 waited in the first apply,
-    # evidence_BAND_MANIFEST_RACE/). The rule this loop now follows: between its first and last
+    # FileNotFoundError at the manifest delete below while rank 1 waited in the first apply). The rule this loop now follows: between its first and last
     # collective step, every line that touches the disk or this rank's own arrays either cannot
     # fail (it is idempotent) or runs inside `collective_guard`, which turns an error on any
     # rank into the SAME named error on every rank. The halo exchange itself cannot be guarded
@@ -178,7 +177,7 @@ def run_chunked_band_save(*, grid, bw, sim_dtype, n_comp, n_band,
             load_sources(g, steps)
             zero_receivers()
         apply_chunk(steps)
-        # O136: rank-local band columns. The write hand-off, the probe rows and the carry of the
+        # rank-local band columns. The write hand-off, the probe rows and the carry of the
         # stateful fields across the chunk seam are rank-local too (the async writer reports an
         # earlier failed write at `submit`), so they share the verdict of the pull.
         with collective_guard(f'{desc}: band pull'):
@@ -434,7 +433,7 @@ class BandSeed:
     def save(self, path):
         if self.mode != 'dense':
             raise NotImplementedError(f"BandSeed.save: unknown mode {self.mode!r}")
-        # MPI (BAND-MANIFEST-RACE, architect ruling Q1, 2026-10-14). Every rank saves its own
+        # MPI. Every rank saves its own
         # seeds -- the last full frames of its piece of the model -- right after the band loop,
         # and the manifest ("this store is complete") is written next. Two hazards, one guard:
         # (1) a disk failure on one rank must fail every rank, or the others wait forever in the
@@ -546,7 +545,7 @@ def strip_inset_default(space_order, engine=''):
     exterior cells the reverse's Laplacian reads past the ring are all PLAIN-SCHEME cells --
     their forward update was the undamped stencil, so the extrapolated exterior is the model-zone
     solution's polynomial continuation and the reverse is the exact inverse up to the O(h^q)
-    extrapolation truncation -- and (C4, the user's rule) the stored line extension never enters
+    extrapolation truncation -- and the stored line extension never enters
     the PML. F1 (2026-09-03) measured what happens when C3 fails: a floor proportional to the PML
     strength that resolution cannot remove. Storage is unchanged; the reconstructed zone shrinks
     by `inset` cells per side (acoustic so=8: 10; telegrapher so=8: 4)."""
@@ -782,7 +781,7 @@ def boundary_band_mask(shape, pml_width, band_width):
 
 
 def unit_band_injection(devito_grid, idx, nt, name, dtype):
-    """A band RE-INJECTION object (O133, architect ruling (ii)): one point per band cell, unit weight,
+    """A band RE-INJECTION object: one point per band cell, unit weight,
     written into its own node only (a precomputed injection with window R = 1). ``idx`` are the
     integer node indices of the band (``np.argwhere(mask)``): node-aligned by construction, which is
     asserted. One point per cell means no two points share a written cell, so the injection is
@@ -824,7 +823,7 @@ def band_receivers(devito_grid, mask, spacing, nt, prefix, comps, dtype=None, in
     dtype = devito_grid.dtype if dtype is None else dtype
     recs = {}
     if inject_only:
-        # O133 (architect ruling (ii)): the REVERSE re-injection writes each band sample into its
+        # the REVERSE re-injection writes each band sample into its
         # own node and nowhere else -- a unit-weight, one-cell (R = 1) precomputed injection. The
         # points are node-aligned BY CONSTRUCTION (integer indices of the mask), so this is the
         # same operator as the linear interpolation's weight 1, minus the +0.0 (or, on large
@@ -1110,7 +1109,7 @@ class PackedCheckpointStore:
         """
         if not isinstance(f, TimeFunction):
             return f.data
-        # EACH FIELD'S OWN BUFFERING, not the store's (O22, 2026-09-03): a store built for a
+        # EACH FIELD'S OWN BUFFERING, not the store's: a store built for a
         # second-order main field carries time_modulo=3, but a first-order CPML memory
         # TimeFunction is a 2-slot ring, and devito's data indexing is itself modulo -- so
         # `data[(level-frame) % 3]` on a 2-slot field silently ALIASES to the wrong slot and
@@ -1258,8 +1257,7 @@ def replay_checkpoint_segments(op, state_fields, cp, times, nt, dt, emit, cover_
 
 
 # =============================================================================
-# The absorbing layer's own material: what sizes the CPML damping (CPML_LAYER_VELOCITY,
-# user ruling 2026-10-19).
+# The absorbing layer's own material: what sizes the CPML damping.
 # =============================================================================
 
 def absorbing_layer_mask(shape, width, faces, axis_labels='xyz'):
@@ -1345,19 +1343,18 @@ def layer_min(arr, width, faces, axis_labels='xyz'):
     return _layer_reduce(np.min, arr, width, faces, axis_labels)
 
 
-#: The library's ONE rule for "how exactly is a station where it says it is" (GRID_ORIGIN_ABSOLUTE r2;
-#: user ruling R2 = A and the station-tolerance policy, 2026-10-21). A coordinate x stored in a number
+#: Coordinate tolerance for station placement. A coordinate x stored in a number
 #: format with machine precision eps carries a round-off of about eps * |x|; SNAP_ULPS = 8 such units is
 #: the margin. Per PURPOSE, the tolerance has a FLOOR (used near 0) and a CAP (beyond it the number format
 #: cannot say where the station is, and the station is refused by name), both in cells:
 SNAP_ULPS = 8.0
 #: purpose -> (floor, cap) in cells.
 #: 'on_node'        : is a station EXACTLY ON a node / half-node (the Jacobian builders' stations, time and
-#:                    frequency). Ruling R2 = A.
+#:                    frequency).
 #: 'inside_outside' : is a station inside or outside a region -- the model span and absorbing layer
 #:                    (refuse_stations_outside_the_model, since r3), the acoustic_vd free-surface / rigid-wall
 #:                    face check (since r4), Kirchhoff's travel-time grid; within the tolerance of a face
-#:                    it is put ON the face. User ruling on the cap, 2026-10-21.
+#:                    it is put ON the face.
 STATION_TOLERANCE = {'on_node': (1e-9, 1e-6), 'inside_outside': (1e-6, 1e-2)}
 #: the on_node values under their r2 names
 SNAP_FLOOR_CELLS, SNAP_LIMIT_CELLS = STATION_TOLERANCE['on_node']
@@ -1448,7 +1445,7 @@ def model_frame_positions(locations, model_origin, spacing, what='stations', *, 
     that passes is placed a tiny distance off the node, and the engine gives it a tiny weight on the
     neighbouring node.
 
-    The rule (user ruling A, 2026-10-21). On each axis, with ``f = (x - origin) / h`` the position
+    The rule. On each axis, with ``f = (x - origin) / h`` the position
     in cells, ``g`` the nearest node or half-node (a multiple of 1/2) and ``tol`` from
     ``station_tolerance_cells`` (default purpose 'on_node': max(1e-9, 8 eps |x| / h), float64):
 
@@ -1463,7 +1460,7 @@ def model_frame_positions(locations, model_origin, spacing, what='stations', *, 
     region lie on nodes or half-nodes too, so the same snap puts a station within tolerance of a face
     ON the face.
 
-    Which purpose where (architect ruling F32 = B, 2026-10-21): 'on_node' for the checks that need a
+    Which purpose where: 'on_node' for the checks that need a
     station EXACTLY on a node or half-node (the Jacobian builders' stations); 'inside_outside' for "is it
     inside the model?" (the absorbing-layer and model-span refusal, the acoustic_vd free-surface /
     rigid-wall face check, Kirchhoff's face stations).
@@ -1514,7 +1511,7 @@ def inside_outside_cells(locations, model_origin, spacing, dtype_in=np.float64, 
     are two different roundings of the same 2.55 m. Beyond the cap the station is refused by name.
 
     Used by the absorbing-layer / model-span refusal (``refuse_stations_outside_the_model``) and by
-    the acoustic_vd free-surface / rigid-wall check (architect ruling F32 = B, review r3 R1-r3)."""
+    the acoustic_vd free-surface / rigid-wall check."""
     x = np.asarray(locations, dtype=np.float64).reshape(-1, 3)
     o = np.asarray([float(v) for v in model_origin], dtype=np.float64)
     h = np.asarray([float(v) for v in spacing], dtype=np.float64)
@@ -1536,7 +1533,7 @@ def _placement_positions(locations, model_origin, spacing):
 
     A forward run accepts a station anywhere inside the model -- on a node or between nodes (its
     value is then interpolated from the neighbouring nodes) -- so nothing here can refuse a
-    station (architect ruling F32 = B, 2026-10-21). The only job is to remove the round-off of
+    station. The only job is to remove the round-off of
     the subtraction ``x - origin`` itself: that number is now a float64, so the snap uses the
     float64 round-off of coordinates this large (max(1e-9, 8 eps64 max(|x|, |origin|) / h) cells)
     and puts a station that close to a node or half-node exactly on it. That is what makes an
@@ -1562,8 +1559,8 @@ def to_placement_frame(acq, model_origin, pads, spacing):
     engine places stations in (the "placement frame").
 
     Physics. Station coordinates are ABSOLUTE positions in metres, in the same frame as the
-    model grid you built: node (i, j, k) of your model sits at ``origin + index * spacing``
-    (user ruling 2026-10-20, spec GRID_ORIGIN_ABSOLUTE). The engine, however, works on a grid
+    model grid you built: node (i, j, k) of your model sits at ``origin + index * spacing``.
+    The engine, however, works on a grid
     that has been grown outward (absorbing layer, metal walls, image cells), and its numerical
     grid puts the first node of that GROWN grid at 0 m. A station is therefore placed at
 
@@ -1607,7 +1604,7 @@ def to_placement_frame(acq, model_origin, pads, spacing):
     a = _copy.deepcopy(acq)
     # Step 1: absolute -> measured from the model's first node; the float64 round-off of the
     # subtraction is snapped away at nodes and half-nodes (_placement_positions: the same numbers
-    # whatever the origin). A forward run refuses no station here (ruling F32 = B).
+    # whatever the origin). A forward run refuses no station here.
     a.locations = _placement_positions(a.locations, model_origin, spacing)
     # Step 2: the grown layers, one shift per layer, the arithmetic of Acquisition.pad_pml.
     for pad in pads:
@@ -1619,7 +1616,7 @@ def to_placement_frame(acq, model_origin, pads, spacing):
 def refuse_stations_outside_the_model(acq, model_origin, model_shape, spacing, layer_faces,
                                       what='sparse entry'):
     """Refuse a source or receiver that lies in the absorbing layer (or in the metal-wall cells)
-    instead of inside the physical model (user ruling B1, 2026-10-21, GRID_ORIGIN_ABSOLUTE).
+    instead of inside the physical model.
 
     Physics. The engine grows the grid outward: an absorbing layer (CPML or a damping sponge) on
     the faces that should let waves leave, and, in the Maxwell engine, metal-wall (PEC) cells.
@@ -1630,7 +1627,7 @@ def refuse_stations_outside_the_model(acq, model_origin, model_shape, spacing, l
     owns half a cell on either side (the same convention as a free surface or a rigid wall, which
     sit half a cell past the last node, and as the staggered samples of the edge cell -- a velocity
     or magnetic-field sample of the model's last cell lies exactly h/2 past the last node). On each
-    axis, in absolute coordinates (user ruling ORIGIN-B1b = A, 2026-10-21):
+    axis, in absolute coordinates:
 
         origin - h/2 <= x <= origin + (n - 1) * h + h/2      (n = number of model nodes, h = spacing)
 
@@ -1642,8 +1639,7 @@ def refuse_stations_outside_the_model(acq, model_origin, model_shape, spacing, l
     Free-surface and rigid-wall faces (acoustic_vd image cells) are not listed by the engine: their
     own rule (a station may sit up to the surface, half a cell past the last node) is unchanged.
     The test is made on the position measured from the model's first node, as given by
-    ``model_frame_positions`` with purpose 'inside_outside' (station-tolerance policy, architect
-    ruling 2026-10-21): a station within max(1e-6, 8 eps |x| / h) of a cell of the face -- eps of the
+    ``model_frame_positions`` with purpose 'inside_outside': a station within max(1e-6, 8 eps |x| / h) of a cell of the face -- eps of the
     format the coordinates arrived in -- is put ON the face and accepted; beyond 0.01 of a cell of
     round-off the coordinates cannot say inside or outside and the station is refused by name.
     This check runs only on faces that carry a grown layer. On a model with no absorbing layer or
@@ -1746,7 +1742,7 @@ def revolve_sweep(op, state_fields, nt, c, dt, emit, store=None, stats=None):
     def _res(f, level, arr):
         f.data[:] = arr
 
-    # O136: capture/restore touch RANK-LOCAL data and are followed by op.apply (a halo
+    # capture/restore touch RANK-LOCAL data and are followed by op.apply (a halo
     # exchange). A rank whose copy does not fit raised here while the others went on into the
     # exchange and waited forever (measured: acoustic host-copy route, 2 and 3 ranks), so the
     # outcome is decided collectively. No-op on one rank.
@@ -1823,7 +1819,7 @@ def revolve_sweep(op, state_fields, nt, c, dt, emit, store=None, stats=None):
 # sponge_damping_profile builds the graded artificial conductivity (S/m) of a sponge absorbing
 # layer. Both electromagnetic engines use them: Maxwell (maxwell/) and the telegrapher equation
 # (telegrapher/). They live in this shared file so that the telegrapher engine does not depend
-# on the Maxwell engine (toolbox split, user ruling 2026-10-23). They were moved here unchanged
+# on the Maxwell engine (toolbox split). They were moved here unchanged
 # from maxwell/forward_utils.py, which still offers them under the same names.
 # ============================================================================
 
@@ -2163,7 +2159,7 @@ class MaterialGrid():
           ``Grid.pad_pml`` and ``AcquisitionPhysicalSpace.pad_pml`` apply to their origin: the
           padded ``origin`` is the absolute position of the new first node, so
           ``origin + index * spacing`` stays the physical position of a cell after padding
-          (GRID_ORIGIN_ABSOLUTE, user ruling 2026-10-20; the shift was + before 2026-10-21).
+          (GRID_ORIGIN_ABSOLUTE; the shift was + before 2026-10-21).
         """
         width = pml_params.width
         faces = pml_params.faces

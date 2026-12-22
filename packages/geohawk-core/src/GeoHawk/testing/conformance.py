@@ -153,7 +153,7 @@ def engine_module_or_skip(engine, module):
     an acoustic_vd test that compares against the acoustic engine. Writing
     ``pytest.importorskip('GeoHawk.simulations.acoustic.forward')`` there would hide that need from the static
     placement of test files, so the test could ship to an installation without the acoustic part and skip there
-    without anyone counting it (architect record R0_PLACEMENT section 42.2). This call is the allowed form
+    without anyone counting it. This call is the allowed form
     instead: the registry is asked (``is_installed``), and when the module is absent the case is skipped with a
     reason that starts with :data:`SKIP_PREFIX` and names ``<engine>.<module>``, so a test run can count such
     skips by their reason. When the module is present it is returned, the very same module object a plain

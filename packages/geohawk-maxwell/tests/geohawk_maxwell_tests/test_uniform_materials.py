@@ -81,7 +81,7 @@ from GeoHawk.testing.uniform_materials_fixtures import (  # noqa: F401  (moved b
 SHAPE = (12, 9, 7)
 SP = (0.1, 0.1, 0.1)
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate
@@ -290,7 +290,7 @@ def _assert_within_ulps(reference, folded, what, max_ulps=MAX_ULPS):
 
 @pytest.mark.parametrize("pde,shape,faces", [
     ('tm_cpml_type2', (N2, 1, N2), ('x-', 'x+', 'z-', 'z+')),
-    # O66: the three-dimensional cube is marched on the cluster (refused by the guard in O66 run 3); the TM slab stays local.
+    # the three-dimensional cube is marched on the cluster (refused by the guard in O66 run 3); the TM slab stays local.
     pytest.param('cpml_type2', (25, 25, 25), ('x-', 'x+', 'y-', 'y+', 'z-', 'z+'), marks=_cluster_only),
 ])
 def test_forward_matches_the_tensor_path_to_within_a_few_ulps(pde, shape, faces):
@@ -320,7 +320,7 @@ def test_forward_matches_the_tensor_path_to_within_a_few_ulps(pde, shape, faces)
 def test_forward_matches_the_tensor_path_to_within_a_few_ulps_in_air(pde, shape, faces):
     """As the test above, with the top layer in air (eps_r 1 over 1.875, the same contrast).
 
-    WHY AN AIR ARM (O140, architect ruling 2026-10-07): until O140 the absorbing layer was sized
+    WHY AN AIR ARM: until O140 the absorbing layer was sized
     with min(eps), so the eps_r = 3.2 fixture's layer damped 3.2x harder than asked for and
     hardly any wave reached the outer '+' cells. The '+'-face defect fixed by O137 then stayed
     inside the ULP budget. With air on top the layer is sized exactly as asked whatever the
@@ -396,7 +396,7 @@ def test_the_wall_difference_is_a_plus_face_ring_and_not_a_slab(pin, monkeypatch
       volume and not only at the wall.
     - Measured on the RTX A4500 and RTX 3090 without strict math, probed planes '+' / '-':
       6.6e-16 / 2.4e-15, with the profile growing INWARD (so not a ring). With strict math both
-      cards read 0.0, as the CPU does. See evidence_O137_cpml_plus_face/WIN4_RED_DIAG.md.
+      cards read 0.0, as the CPU does.
     - Both runs below are therefore compiled with devito's ``safe_math`` on, on every platform,
       so that the 0.0 measures the pin and not the compiler.
     - Under the production relaxed-math (``-fast``) build, only the INTERIOR of this pair is
@@ -494,7 +494,7 @@ def test_the_wall_difference_is_a_plus_face_ring_and_not_a_slab(pin, monkeypatch
 
     assert np.abs(h).max() > 0, "the field never developed: the comparison has no resolution"
     if pin == "shipped":
-        # O137: no '+' ring at all -- folded and tensor paths bitwise equal on every probed
+        # no '+' ring at all -- folded and tensor paths bitwise equal on every probed
         # plane, both sides, every depth (the '-' side was rounding-level before O137 too).
         assert max(plus) == 0.0 and max(minus) == 0.0, (
             f"'+' {max(plus):.3e} / '-' {max(minus):.3e}: the folded and tensor paths differ "
@@ -558,11 +558,11 @@ def test_the_wall_band_matches_the_tensor_path_to_within_a_few_ulps(pde, shape, 
       is a meaningful unit there too. Measured with THIS gate's band statistic: CPU (gcc)
       5.9 ULP (TM slab) and 0.0 (cube); a GTX TITAN X (nvc ``-fast``, octopus cluster) 6.0
       and 20.7 ULP. Readings of this gate on the workstation cards (RTX A4500, RTX 3090) come
-      from the landing window (evidence_WALLBAND/HUB_GPU_COMMANDS.md). For orientation only,
+      from the corresponding hardware measurements. For orientation only,
       a DIFFERENT statistic -- the wall gate's probed planes, normalised by the global peak
       and trimmed by OTHER = 6 -- read 6.6e-16 ('+') and 2.4e-15 ('-') under ``-fast`` on both
       workstation cards at 2731f51 (same library source as 1330eeb), and the volume maximum
-      was 5.6e-14 of the peak at the source (evidence_O137_cpml_plus_face/WIN4_RED_DIAG.md).
+      was 5.6e-14 of the peak at the source.
     - The defect the band must catch is the O137 one: the last half-cell sample on a '+' face
       running at half its coefficient. With that sample unpinned this gate reads 7.3e8 ULP
       (TM slab) and 2.1e11 ULP (cube) on the CPU and the TITAN X -- five to seven orders

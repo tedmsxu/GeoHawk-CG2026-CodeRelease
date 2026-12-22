@@ -693,7 +693,7 @@ def _refuse_conductivity_in_the_loss_free_update(materials):
     silently as a loss-free one. The test is EXACT (any sigma != 0, no tolerance): sigma = 0 is
     how a caller says "no loss", and every other value would be ignored.
 
-    Two limits (reviewer, NOBC-SIGMA r1):
+    Two limits:
     * sigma must be a number or an array (numpy or torch). A Devito Function given as sigma is not
       converted here and fails with a TypeError, not this ValueError.
     * The test is exact on the values as stored. If an object compiled with fast-math has already
@@ -723,8 +723,7 @@ def maxwell_equations_devito_without_BC(
     """Run one 3-D Maxwell simulation with NO absorbing layer and NO conductivity.
 
     The plain Yee scheme (staggered FDTD) of the module docstring, with sig = 0. A model with any
-    non-zero conductivity is REFUSED (ValueError), not run as if it were loss-free (architect ruling,
-    2026-10-12): use pde_type 'lossy' or 'cpml' for a lossy model, or pass sigma = 0.
+    non-zero conductivity is REFUSED (ValueError), not run as if it were loss-free: use pde_type 'lossy' or 'cpml' for a lossy model, or pass sigma = 0.
 
         H[n+1/2] = H[n-1/2] - (dt/mu) curl E[n]
         E[n+1]   = E[n] + (dt/eps) curl H[n+1/2]
@@ -983,15 +982,10 @@ def maxwell_equations_devito_lossy(
 
     Notes for maintainers
     ---------------------
-    * This REPLACES an earlier implementation that built 4 NODE coefficient arrays and relied on
-      Devito interpolation; that version had a ~25 dB-higher reflection floor and was removed
-      (diagnosis and before/after in the workspace note CPML_claude2_boundary_tests.md, section
-      3LS, not in the repository). CPML still leads by ~10-17 dB via its coordinate stretch (the
-      matched-sponge residual).
-    * The base docstring said "Coefficient denominators use the homogeneous eps/mu; correct for
-      uniform-medium tests". The code now uses the staggered (harmonic) eps/mu of each cell
-      (material_at_stagger, see the comment block in the body), so that sentence no longer
-      describes the code; recorded as a library documentation issue in the docs package.
+    * Interpolating four node-centred coefficient arrays raised the reflection
+      floor by about 25 dB. The current implementation uses the staggered
+      harmonic permittivity and permeability from material_at_stagger.
+      CPML further reduces reflections by about 10 to 17 dB.
     """
     t_start = time.time()
     rank = get_mpi_rank()
@@ -1015,7 +1009,7 @@ def maxwell_equations_devito_lossy(
     # --- B. Per-component staggered loss coefficients ---
     mpi_print("Pre-computing Yee-staggered impedance-matched damping coefficients")
     # A uniform (scalar) material is expanded to the grid's shape first: the stagger averages below
-    # index along each axis, and a scalar has no axis (IndexError before this, reviewer O165-A).
+    # index along each axis, and a scalar has no axis.
     def _full(name):
         a = _as_numpy(getattr(materials, name))
         return (a if a.ndim else np.broadcast_to(a, tuple(materials.shape))).squeeze()
@@ -1552,7 +1546,7 @@ def maxwell_equations_devito_CPML_type1(
     non-overlapping PML staircase (``pml_field_regions``), so psi read/write traffic stays
     confined to the PML shell. Applying the 12 psi increments over the whole grid instead
     (relying on psi == 0 in the interior) would pay full-grid read/modify/write traffic per
-    psi -- that was the discarded 'gemini' variant. No ``interior`` subdomain is built here:
+    psi. No ``interior`` subdomain is built here:
     the main update is whole-grid.
 
     Tuning knobs match type0 (``devito_opt_options``, ``devito_autotune``); the defaults
@@ -1633,7 +1627,7 @@ def maxwell_equations_devito_CPML_type1(
         eqs = cpml_type2_field_eqs((Ex, Ey, Ez), (Hx, Hy, Hz), acc, rec_of, inc_of, side_of,
                                    Ce_a, Ce_b, Ch_b, kappa_inv, b_coeffs, c_coeffs)
     else:
-        # Auxiliary Memory Variables (12 total) -- single-buffer Functions, as in claude.
+        # Auxiliary Memory Variables (12 total) -- single-buffer Functions.
         psi_hx = {'y': Function(name='psi_hxy', grid=devito_grid, space_order=space_order, staggered=(y,z)),
                   'z': Function(name='psi_hxz', grid=devito_grid, space_order=space_order, staggered=(y,z))}
         psi_hy = {'x': Function(name='psi_hyx', grid=devito_grid, space_order=space_order, staggered=(x,z)),
@@ -1986,7 +1980,7 @@ def maxwell_forward_save_band_chunked(eqs, field_map, state_fields, grid, devito
         bw,
         components=tuple(comps),                # engine pins the components (band order)
         seed_levels=1,                          # 1st-order E/H leapfrog: one frame per component
-        engine='maxwell',                       # store identity (O15)
+        engine='maxwell',                       # store identity
         fd_order=int(dFD.get('FD_space_order', 2)),
         band_width=band_width, band_points=n_band,
         dtype=np.dtype(sim_dtype),
@@ -2336,7 +2330,7 @@ def run_forward(dFD, grid, materials, sources, receivers,
         if _channels[_ch]:
             # MAXWELL-TYPE3-MESSAGES (2026-10-20): the alias note used to call 'cpml' "forward-only".
             # Measured rule (spec TM_CPML_TYPE3 v1.3): cpml_type3 serves every verb except the
-            # boundary band save and jacobian_frequency; the clause uses the user-approved wording
+            # boundary band save and jacobian_frequency; the clause uses the wording
             # of the constructor's message.
             raise ValueError(
                 f"pde_type={dFD['PDE_type']!r} does not implement {_ch}. Use "

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "GeoHawk"
-version = "0.3.0"
+version = "0.3.1"
 authors = [
   { name="Dr. Linan XU", email="geohorst.openscience@gmail.com" },
 ]
@@ -88,7 +88,7 @@ markers = [
 ]
 # 3. Lint. CI runs `ruff check --select E9,F63,F7,F82 packages/ tests/ conftest.py tools/`
 # with ruff==0.17.2 (syntax errors and undefined names only -- the light tier's job is "does a
-# pristine clone hold together", not style). paper_runs/ is outside on purpose (hub ruling 2026-10-27).
+# pristine clone hold together", not style). paper_runs/ is outside on purpose.
 [tool.ruff.lint.per-file-ignores]
 # devito_utils re-exports the reconstruction family lazily via PEP 562 __getattr__
 # (an eager import is a cycle -- see the module's __getattr__ docstring). The names

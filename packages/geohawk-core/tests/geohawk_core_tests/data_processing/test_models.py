@@ -59,7 +59,7 @@ def test_vint2vrms_rejects_bad_input():
 
 
 # ---------------------------------------------------------------------------------------------
-# O151: interval velocity is piecewise constant -- vint[k] holds from z[k] down to z[k+1].
+# interval velocity is piecewise constant -- vint[k] holds from z[k] down to z[k+1].
 # ---------------------------------------------------------------------------------------------
 
 def _random_model(seed, n=12):
@@ -147,7 +147,7 @@ def test_vint2vave_between_knots_is_the_exact_time_average():
     assert beyond[0] == beyond[1]
 
 
-# Reviewer round 1 (F1, F2): two new behaviours that no test pinned.
+# Exercise both behaviours independently.
 
 def test_vint2vave_refuses_times_that_do_not_increase():
     """Equal (or decreasing) knot times would divide by a zero time interval; vint2vave now

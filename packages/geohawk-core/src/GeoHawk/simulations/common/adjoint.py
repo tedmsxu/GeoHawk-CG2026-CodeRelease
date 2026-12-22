@@ -41,8 +41,6 @@ def time_reverse_acquisition(acq):
     and no transposed stencil exists anywhere in this library. J is an involution
     (J = J^T = J^-1), which is why the same helper serves the way in and the way out.
 
-    Derivation, hypotheses and the numerical certificates:
-    ``GPR_FWI_WORKSPACE/jacobian_time_acoustic/acoustic_adjoint_tutorial.pdf``.
     """
     out = copy.deepcopy(acq)
     for comp, wav in out.waveforms.items():
@@ -84,8 +82,6 @@ class AdjointPropagationMixin:
     ``G^-1`` (reversed-time RECONSTRUCTION of the source wavefield -- what the
     ``*_wavefield_reconstruction`` verbs do, a SOURCE-side inverse). The two are not comparable.
 
-    Derivation, hypotheses and certificates:
-    ``GPR_FWI_WORKSPACE/jacobian_time_acoustic/acoustic_adjoint_tutorial.pdf``.
     Gate: ``tests/GeoHawk/simulations/test_adjoint_gate.py`` (every engine, fp32 and fp64).
     """
 

@@ -16,7 +16,7 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""Is the receiver EXTRACTION the transpose of a bare sparse INJECTION? (O32, 2026-09-04)
+"""Is the receiver EXTRACTION the transpose of a bare sparse INJECTION?
 
     <R u, r>  ==  <u, R^T r>
 

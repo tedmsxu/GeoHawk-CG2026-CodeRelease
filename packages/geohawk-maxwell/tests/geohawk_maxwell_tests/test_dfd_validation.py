@@ -44,13 +44,13 @@ def test_mistyped_constructor_kwarg_is_a_native_typeerror():
 
 def test_unknown_pde_type_lists_the_valid_set():
     g, m = _gm()
-    # TM_CPML_TYPE3 (hub ruling 2026-10-19): the message no longer says "fastest"; it names the alias target
+    # TM_CPML_TYPE3: the message no longer says "fastest"; it names the alias target
     with pytest.raises(ValueError, match=r"'cpml' -> 3D CPML \(now 'cpml_type3'\)"):
         MD.MaxwellDevito(grid=g, materials=m, pde_type="cpml_type9")
 
 
 def test_aliases_float_to_the_fastest_and_type0_is_explicit():
-    """NAMING RULING 2026-08-19 (supersedes 2026-08-04's "'cpml' is canonical"):
+    """Test the distinction between fixed implementation names and floating aliases:
     explicit names ('cpml_type0/1/2', 'tm_cpml_type1/2') pin FIXED implementations
     forever; the aliases 'cpml' (3D) and 'tm' (2D) FLOAT to one member of their family --
     today the single-slot type3 generation ('cpml_type3', 'tm_cpml_type3'; half the field memory). 'cpml_type1' is a
@@ -59,7 +59,7 @@ def test_aliases_float_to_the_fastest_and_type0_is_explicit():
     g, m = _gm()
     assert MD.MaxwellDevito(grid=g, materials=m, pde_type="cpml").pde_type == "cpml_type3"
     assert MD.MaxwellDevito(grid=g, materials=m).pde_type == "cpml_type3"           # default
-    # The alias now floats to the single-slot generation (user ruling 2026-09-29); the
+    # The alias now floats to the single-slot generation; the
     # reverse-time FAMILY is reached by naming cpml_type2 explicitly, which is checked below.
     assert MD.MaxwellDevito(grid=g, materials=m, pde_type="cpml")._variant == "type3"
     assert MD.MaxwellDevito(grid=g, materials=m, pde_type="cpml_type2")._variant == "type1"
@@ -141,7 +141,7 @@ def test_sponge_array_clamps_on_thin_slab():
 
 
 def test_a_pml_thinner_than_the_half_stencil_is_refused():
-    """RED GATE for the width-vs-order guard (user ruling 2026-09-29: raise, not warn).
+    """RED GATE for the width-vs-order guard.
 
     A 22nd-order stencil reaches 11 cells; an 8-cell CPML cannot hold it. Today the constructor
     ACCEPTS this: PMLParams validates only "non-negative integer" and never sees space_order, so
@@ -184,7 +184,7 @@ def test_the_no_absorber_sentinels_stay_exempt(sentinel):
 
 
 # ---------------------------------------------------------------------------
-# Item 18: the floating alias moves to the single-slot generation (user ruling 2026-09-29).
+# Item 18: the floating alias moves to the single-slot generation.
 # Semantics ruled in the same breath: THE ALIAS SERVES THE FORWARD MARCH ONLY; callers that need
 # a reverse-time verb name cpml_type2 explicitly. No silent fallback -- a fallback would put the
 # library back in the one failure mode refuse_single_slot_fields exists to prevent, where the
@@ -192,8 +192,7 @@ def test_the_no_absorber_sentinels_stay_exempt(sentinel):
 # ---------------------------------------------------------------------------
 
 def test_the_alias_floats_to_the_single_slot_generation():
-    """RED GATE 1/3 for item 18. 'cpml' floats to one member of its family (naming ruling
-    2026-08-19); type3 needs half the field memory of type2 (measured), so the alias follows.
+    """'cpml' floats to one member of its family; type3 needs half the field memory of type2 (measured), so the alias follows.
 
     Red before the change: the alias still resolves to cpml_type2.
     """
@@ -215,7 +214,7 @@ def test_the_alias_carries_the_single_slot_storage_generation():
 def test_an_explicit_type2_is_still_the_name_for_reverse_time_work():
     """NOT a red gate -- GREEN before the change too, so it proves nothing about engagement.
     It is here as a regression guard: the explicit name must keep its old meaning exactly, because
-    the ruling's whole cost model is "reverse-time callers rename to cpml_type2".
+    reverse-time callers can select cpml_type2 explicitly.
     """
     g, m = _gm()
     obj = MD.MaxwellDevito(grid=g, materials=m, pde_type="cpml_type2")

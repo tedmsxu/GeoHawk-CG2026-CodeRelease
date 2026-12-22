@@ -17,13 +17,12 @@
 # Copyright (C) 2025-2026 Linan Xu
 
 """Deterministic multi-source injection: colour the sources so that no two in one colour write a
-common grid cell (O133, 2026-10-06; user ruling: on by default, CPU and device).
+common grid cell (enabled by default, CPU and device).
 
 Why: Devito injects a sparse function with one parallel loop over its points and an atomic add per
 written cell (`omp atomic update` on the CPU, `acc atomic update` on the device). Where two points'
 supports overlap, the order of the atomic adds to a shared cell follows the thread schedule, so a
-float sum differs from run to run (float32: 3e-7 .. 8e-7 relative; evidence
-GPR_FWI_WORKSPACE/evidence_O133_injection_atomic/). Injecting colour 1, then colour 2, ... as
+float sum differs from run to run (float32: 3e-7 .. 8e-7 relative). Injecting colour 1, then colour 2, ... as
 SEPARATE sparse functions (separate loops, run in program order), each colour without any shared
 cell, makes every cell's sum order fixed: one writer per cell within a colour, a fixed colour order.
 
@@ -235,7 +234,7 @@ def color_groups(colors):
     return [np.flatnonzero(colors == c) for c in range(int(colors.max()) + 1)] if colors.size else []
 
 
-# --- the operator-parameter budget (architect, O133 option B) --------------------------------------
+# --- the operator-parameter budget --------------------------------------
 #: ctypes refuses a call with more than 1024 arguments; colour objects are budgeted to stay below
 #: PARAM_BUDGET in total, and an operator found above PARAM_LIMIT after construction is rebuilt with
 #: fewer parallel colours (more points in the serial overflow object).
@@ -254,13 +253,13 @@ COST_PER_OBJECT = {'coordinates': 4, 'precomputed': 5}
 #: leave when an operator containing them is built, and all of them when GeoHawk builds an
 #: operator (as in round 1), so a wrapper whose operator is never built cannot hold budget past the
 #: library's next operator.
-#: SCOPE (hub ruling A, 2026-10-09; follow-up BACKLOG O166): such a never-built wrapper exists only
+#: SCOPE: such a never-built wrapper exists only
 #: when an exception interrupts a run between building its source terms and building its operator.
 #: Until the library's next operator is built, it still holds its share of the budget, so a
 #: dense injection in that next forward run (same Python process) may be given fewer parallel
 #: colours and run more of its sum in the serial overflow loop. That run is still reproducible
 #: run to run, but its traces can differ from a fresh process by the rounding of a reordered sum
-#: (measured by the O133 reviewer: 3.1e-12 relative). The registry is released after that
+#: (measured relative difference: 3.1e-12). The registry is released after that
 #: operator, so nothing accumulates.
 _REGISTRY = []
 
@@ -278,7 +277,7 @@ def release_injections(terms=None):
     The library budgets colour objects per OPERATOR: an injection waits in the registry from the
     moment its terms are built until an Operator containing them is built, and the next injection's
     budget counts everything that is waiting. An engine that RE-USES an already compiled operator
-    for a new shot (O152) builds the shot's source terms -- so it registers new wrappers -- but no
+    for a new shot builds the shot's source terms -- so it registers new wrappers -- but no
     Operator, so nothing would ever release them: the waiting list would grow by one wrapper per
     shot, the budget of later shots would shrink, and their colouring would stop matching the
     kept operator (measured, O133 x O152 cross-check). Such an engine calls this with the shot's
@@ -302,7 +301,7 @@ VALIDATED_DEVITO = ('4.8.21',)
 
 
 class ColoredSparse:
-    """An injection sparse object that injects its points colour by colour (O133).
+    """An injection sparse object that injects its points colour by colour.
 
     Wraps the ORIGINAL sparse object (PointSource / SparseTimeFunction / PrecomputedSparse(Time)
     Function / the time-locked amplitude carriers). The colouring is decided at the first
@@ -317,9 +316,9 @@ class ColoredSparse:
       Jacobian instruments: 27216 points, k = 84): the largest colours keep their own parallel
       objects and ALL the others go into ONE overflow object (points ordered by colour, then by
       index) whose injection loop runs on ONE thread (CPU) / one gang-worker-vector lane (device),
-      after the parallel colours -- every cell's sum order stays fixed (user ruling: option B).
+      after the parallel colours -- every cell's sum order stays fixed.
 
-    CLOSED FAILURE (architect ruling): only the members the library uses are implemented, and
+    CLOSED FAILURE: only the members the library uses are implemented, and
     there is no attribute pass-through -- any other access raises AttributeError, instead of
     silently landing on one colour or on the original object. Reads of ``data`` return a
     READ-ONLY copy in the original column order, so a write into a read copy raises instead of
@@ -777,7 +776,7 @@ def _split_key(key, ndim):
     raise TypeError(f"unsupported data key {key!r}: use [:], [rows], [rows, :] or [rows, j]")
 
 
-# --- Devito hooks (O133): the serial overflow loop, and the parameter-budget rebuild --------------
+# --- Devito hooks: the serial overflow loop, and the parameter-budget rebuild --------------
 def _require_validated_devito():
     import devito
     if devito.__version__ not in VALIDATED_DEVITO:
@@ -809,7 +808,7 @@ def _built_by_geohawk():
 # rank's kernel performs the SAME sequence of exchanges: a rank that waits for one more message than its
 # neighbour sends waits for ever -- the run hangs without any error.
 #
-# The defect (measured, evidence_MX_TX_COUPLING_TM/r2_cfb1c3c/M4_DIAGNOSIS.md): Devito 4.8.21 decides
+# The defect (measured): Devito 4.8.21 decides
 # "is the second exchange of field f at the same time level as the first one?" in
 # ``_semantical_eq_loc_indices`` by pairing two Python SETS of time-index expressions with ``zip``. The
 # order of a set is not fixed from one process to the next, so each rank paired different expressions and
@@ -834,7 +833,7 @@ def _built_by_geohawk():
 # Order with the O133 hooks above: Devito's own pass order fixes it (halo placement in ``mpiize``, the
 # parallel loops later in the parallelizer); the two hooks read none of each other's state.
 #
-# Scope, as for O133 (hub ruling 2026-10-09): only operators built by GeoHawk code (the nearest caller
+# Scope, as for O133: only operators built by GeoHawk code (the nearest caller
 # outside Devito is a GeoHawk module) get (A) and (B); a user's own Devito operators are compiled exactly
 # as if GeoHawk were not imported.
 
@@ -947,7 +946,7 @@ def _kernel_fingerprints(ccode, main=None, functions=None):
     time level, in which order, inside which loops and branches. A rank that performs one more exchange
     than its neighbour, or the same two exchanges in the other order, waits for ever; a rank that
     exchanges another time level computes with the wrong data. Other parts of the C text legitimately
-    differ between ranks of a run that works (measured on octopus, evidence_MPI_KERNEL_DETERMINISM):
+    differ between ranks of a run that works (measured on octopus):
     Devito numbers the time-buffer slots t0, t1, ... in a set order of its own (``t0`` may be
     ``time % 2`` on one rank and ``time % 3`` on another), and the arithmetic lines and the kernel's
     argument list follow from that. Those differences do not change a single message.
@@ -1148,9 +1147,8 @@ def _install_hooks():
     # Operator construction: above PARAM_LIMIT, rebuild with fewer parallel colours.
     # ONLY for an operator that contains GeoHawk's own coloured injections: any other operator --
     # a user's own Devito code, or a GeoHawk operator without colour objects -- goes straight to
-    # Devito's constructor with its arguments untouched, exactly as if GeoHawk were not imported
-    # (hub ruling 2026-10-09 after the O133 review, same principle as the user's O154 ruling). Such
-    # an operator may legitimately have 1001 .. 1024 parameters (ctypes' limit is 1024), and the
+    # Devito's constructor with its arguments untouched, exactly as if GeoHawk were not imported.
+    # Such an operator may legitimately have 1001 .. 1024 parameters (ctypes' limit is 1024), and the
     # registry and the parameter ledger are left alone for the operator that will contain them.
     new = Operator.__new__
 

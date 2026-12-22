@@ -24,7 +24,7 @@ in Section 3.3. For a runnable example, see [the shared-interface script](S2_sha
 
 | Script or notebook | Paper | Hardware | Runtime |
 |---|---|---|---|
-| `3_2_storage_layouts` | Section 3.2, Table 2 | Quadro RTX 8000 (40 GB) | ~15 min |
+| `3_2_storage_layouts` | Section 3.2, Table 2 | Quadro RTX 8000 (48 GB, minimum 40 GB required) | ~15 min |
 | `4_1_symmetry_dimensional` | Section 4.1 and Supplementary Section S3.4, Figure S1 | GPU, 16 GB | ~10 min |
 | `4_2_accuracy_convergence` | Section 4.1 and Supplementary Sections S3.1–S3.3, Figures 5 and 6 | 48 CPU cores, 400 GB RAM | ~15 min |
 | `4_3_crossval_gprmax` | Section 4.2 and Supplementary Section S4, Figure 5 (input traces) | GPU, 8 GB; gprMax 4.0.0 | ~10 min |

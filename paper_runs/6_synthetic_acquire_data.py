@@ -18,7 +18,7 @@
 
 """Forward modelling of the 0.5 m synthetic survey of CG2026 Section 6 (shipped, NOT run by the notebook).
 
-This program generated the zero-offset traces in data/ of the Zenodo dataset that 6_synthetic_rtm migrates
+This program generated the common-offset traces in data/ of the Zenodo dataset that 6_synthetic_rtm migrates
 (2026-10 acquisition: GeoHawk 0abe292, curnagl array job 65224459). A full run is expensive:
 115 x 115 = 13,225 forward simulations of a 676 x 676 x 260-cell model, about 60 s per shot on one
 GPU, several GPU-days in all. Re-running it with a later library version gives traces that may differ
@@ -26,7 +26,7 @@ slightly from the shipped ones (later changes to the CPML damping profile and to
 coordinates); the paper's images are made from the shipped traces.
 
 Survey: sources on a 0.5 m lattice (cells 50..620 step 5, z = 3 m, i.e. 2 m above the ground
-surface), one receiver per shot at a fixed +0.5 m offset in x, recorded as the zero-offset trace;
+surface), one receiver per shot at a fixed +0.5 m offset in x, treated as zero-offset for migration;
 100 MHz Blackman-Harris wavelet; 380 ns record; order 4, fp32, 20-cell CFS-CPML on every face.
 Row n of a trace holds the field at time step n.
 

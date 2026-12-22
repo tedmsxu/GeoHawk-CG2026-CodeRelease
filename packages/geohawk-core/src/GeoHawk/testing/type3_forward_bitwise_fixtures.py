@@ -32,14 +32,14 @@ _FAST_MATH_FLAGS = ('-ffast-math', '-fast', '--use_fast_math', '-DHIP_FAST_MATH'
 
 @contextlib.contextmanager
 def _ieee_arithmetic():
-    """Compile both arms under IEEE-conforming arithmetic (O111).
+    """Compile both arms under IEEE-conforming arithmetic.
 
     WHY. devito's default CPU flags include gcc's ``-ffast-math``, which lets the compiler reorder
     floating-point sums. The two arms' generated C is identical except for how the time slot is
     indexed (``[t0]/[t1]`` against ``[0]``), and gcc reorders those two loop bodies differently: on a
     CPU session the six traces then differ by 6e-18..1.5e-16 relative at 1 AND 4 threads, while the
-    same comparison is bitwise with ``safe-math`` on, at -O3 with fused multiply-add allowed and at -O0
-    (GPR_FWI_WORKSPACE/evidence_type3_cpu_red/DIAG.md). A bitwise claim about the SCHEDULE is only
+    same comparison is bitwise with ``safe-math`` on, at -O3 with fused multiply-add allowed and at -O0.
+    A bitwise claim about the SCHEDULE is only
     decidable under arithmetic the compiler may not reorder, so the gate fixes it here.
 
     The switch is devito's ``safe-math`` key, not CFLAGS: an in-process edit of the compiler's cflags
@@ -56,8 +56,7 @@ def _ieee_arithmetic():
 
 def _assert_ieee_compiler(op, variant):
     """The switch above is a reading, not a belief: the compiler this operator was built with must
-    carry no fast-math flag. (Proof that gcc itself received the safe flags, from the compiled
-    library's own record of its command line, is in evidence_O111_type3cpu/.)"""
+    carry no fast-math flag."""
     flags = list(op._compiler.cflags)
     fast = [f for f in flags if f in _FAST_MATH_FLAGS]
     assert not fast, (f"{variant}: the operator was compiled with {fast}, so the compiler may reorder "

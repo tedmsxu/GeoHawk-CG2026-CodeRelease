@@ -105,12 +105,8 @@ def _maxwell(dtype):
     A, B = (11 * DX, 15 * DX, 19 * DX), (21 * DX, 17 * DX, 10 * DX)
     return obj, dt, nt, 'Ey', 'Ey', A, B
 
-# maxwell_firedrake is deliberately ABSENT: the Firedrake column has been PAUSED since 2026-08-25
-# -- not under development, not removed; what exists keeps working and its two test files keep
-# running. (Stated here rather than cited: the agent notes that used to carry this decision are a
-# workspace document and do not ship with the repository, so a citation to them would dangle for
-# anyone who only has this clone.)
-# It also could not be added as-is -- its verb takes point_sources/receivers/nt/dt
+# The Firedrake backend is excluded from these fixtures.
+# Its API takes point_sources/receivers/nt/dt
 # rather than the channel API, so `_operator_pair` below does not fit it. If the column is ever
 # resumed, its own operator-pair wrapper is the first step; until then five engines is the
 # complete answer, not a partial one.

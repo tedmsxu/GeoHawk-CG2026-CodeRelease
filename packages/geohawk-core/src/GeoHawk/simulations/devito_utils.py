@@ -75,17 +75,9 @@ from GeoHawk.containers import _as_numpy, Grid, SharedWaveform, FootprintGroups
 # runs and MPI rank-per-socket runs, where pages should stay socket-local, so
 # for a long time the library only hinted and never decided (opt-in).
 #
-# 2026-09-22 (user order): an AUTO policy now exists, and the reason the old
-# ruling gave is exactly what AUTO tests -- it interleaves only when the CPUs
-# this process is allowed to run on span two or more NUMA nodes, i.e. only
-# when the process can actually consume more than one socket's bandwidth.
-# AUTO IS the default since 2026-09-26 (see `_NUMA_DEFAULT_MODE`), flipped on the
-# user's ruling once the measurement that separates "auto engaged and helped" from
-# "auto never engaged" existed: 65141397 read MPOL_INTERLEAVE from the kernel in the
-# marching process and 44/56 pages per node against 2.6/97.4 with it off, at 1.32x.
-# So the paragraph above now describes what a DEFAULT run does. The cost it removes
-# is real and measured: a library that places nothing by itself leaves a whole-node
-# CPU run on one socket's bandwidth, which is the case this predicate exists for.
+# In automatic mode the library interleaves pages only if a process can use
+# CPUs on multiple NUMA nodes. On a dual-socket system, the kernel reported
+# MPOL_INTERLEAVE and a 44/56 page split instead of 2.6/97.4, with a 1.32x speedup.
 # A rank pinned to one socket (rank-per-socket MPI) and a single-socket
 # machine both see one node and are therefore left alone -- the harmful cases
 # are excluded by the predicate, not by asking the user to remember a switch.
@@ -264,18 +256,9 @@ def numa_interleave_decision(affinity, node_cpus, override="", platform="", sour
     return False, 0, "no NUMA node claims the CPUs of this process, left alone"
 
 
-#: What an unset ``GEOHAWK_NUMA_INTERLEAVE`` means. Flipping this one word to
-#: "auto" hands the decision in :func:`numa_interleave_decision` to every run;
-#: it stays "off" -- today's behaviour, nothing placed automatically -- until
-#: the three acceptance readings the flip was made conditional on exist:
-#: (1) two sockets, one process, 48 threads -> decides ON and steps faster;
-#: (2) rank-per-socket MPI -> decides OFF, unchanged against today;
-#: (3) a single socket -> decides OFF, unchanged against today.
-#: The evidence has to precede the irreversible step, not follow it.
-#: FLIPPED TO "auto" 2026-09-26 on the user's ruling, AFTER the measurement that ruling
-#: made it conditional on. What that measurement had to show, and did (SLURM 65141397,
-#: one exclusive two-socket zen2 node, five arms, warm-up then ABBA so a monotone drift
-#: in the node cannot be read as an effect):
+#: Automatic interleaving is the default when GEOHAWK_NUMA_INTERLEAVE is unset.
+#: A two-socket benchmark measured the placement policy and execution time
+#: with a warm-up followed by alternating runs:
 #:   * that "auto" ENGAGES, from the kernel rather than from the library's intent --
 #:     get_mempolicy() == MPOL_INTERLEAVE in the marching process on the auto arms and
 #:     NOT on the off arms, read at the same pid that produced the traces;
@@ -589,7 +572,7 @@ def compute_cpml_1d_arrays(N: int, width: int, spacing: float,
         rate is d = sigma / eps0 with sigma_max = (power + 1) * c_max * eps_bg * ln(1/R_0) /
         (2 * width * spacing); the Maxwell engine passes eps_bg = eps0, so that
         d_max = (power + 1) * c_max * ln(1/R_0) / (2 * width * spacing) in 1/s, the same
-        rule as the acoustic and elastic engines (O140).
+        rule as the acoustic and elastic engines.
     dt (float): Time-step size.
     power (float): Polynomial grading exponent for sigma. Typically 2-4.
     R_0 (float): Target reflection coefficient, e.g. 1e-5. Smaller = stronger
@@ -745,7 +728,7 @@ def compute_cpml_1d_arrays(N: int, width: int, spacing: float,
 
 
 def pin_unpaired_plus_sample(kappa, b, c):
-    """Freeze the UNPAIRED '+' sample of a HALF-stagger (shift 0.5) CPML profile (O137).
+    """Freeze the UNPAIRED '+' sample of a HALF-stagger (shift 0.5) CPML profile.
 
     THE GEOMETRY. A field staggered along an axis is stored with as many samples as the node
     grid, N; its sample i sits at i + 1/2, so the last one, N-1, sits at N - 1/2 -- half a cell
@@ -753,7 +736,7 @@ def pin_unpaired_plus_sample(kappa, b, c):
     (Devito's halo holds it at zero). Left live, that one sample makes the '+' end of the grid a
     different termination from the '-' end: a mirror-symmetric problem stops being symmetric as
     soon as anything reaches the '+' wall (measured, BACKLOG P3: 1.2e-3 of the global peak in the
-    CPML, 1.5e-5 of the direct arrival at the receivers; evidence_CPML_asymmetry/), and a BARE '+'
+    CPML, 1.5e-5 of the direct arrival at the receivers), and a BARE '+'
     face behaves like an approximate pressure release while the bare '-' face is rigid.
 
     THE RULE. Return copies with ``kappa[N-1] = inf`` (the stored 1/kappa is then exactly 0.0) and
@@ -1176,7 +1159,7 @@ def initial_field(field_map, grid, dFD, sim_dtype, active_dims=None):
 
 
 # ------------------------------------------------------------------------------------------
-# O154: material factors of a point injection are read at the node that receives the weight.
+# material factors of a point injection are read at the node that receives the weight.
 #
 # Devito 4.8.21's linear injection ``src.inject(field, expr=src * scale)`` evaluates every grid
 # Function inside ``scale`` (vel2, buoyancy, mu*eps, Ce_b, ...) ONCE per point, at the base
@@ -1189,7 +1172,7 @@ def initial_field(field_map, grid, dFD, sim_dtype, active_dims=None):
 # h = 0.05, 0 on CPU and 8 on GPU (O141's telegrapher gate, eps 1 % off). Receivers are not
 # affected: their expression carries no material.
 #
-# The rule (user ruling 2026-10-08, O154 option A): on the host, sample each such Function at
+# The rule: on the host, sample each such Function at
 # the node the weight lands on -- the nearest node when the station is within 1e-9 cells of a
 # node, otherwise floor, exactly as before -- and hand the kernel those values as a per-point
 # array on the injection's own sparse dimension. The expression tree is otherwise unchanged.
@@ -1268,7 +1251,7 @@ def sample_scale_at_injection_nodes(sparse, expr):
     cache = sparse.__dict__.setdefault('_o154_samples', {})
     k = None
     sub = {}
-    # O156: take the material properties in ALPHABETICAL order of their names. Under MPI every
+    # take the material properties in ALPHABETICAL order of their names. Under MPI every
     # process (rank) fills each "property at the station" array through a collective sum
     # (_values_at_nodes), so all ranks must ask for the SAME property at the same moment. The
     # order Devito lists them in is not fixed -- it changes from process to process and from run
@@ -1322,10 +1305,10 @@ def material_at_field(expr, field):
 
     Notes for maintainers
     ---------------------
-    O165-A, architect ruling on O43 (2026-10-10). Pinned by
+    Verified by
     ``test_the_model_side_factor_uses_the_averaged_coefficient_not_the_node_one``. Reading the
     node value C[k] is wrong to first order in the model and showed as a Taylor slope of 1 in the
-    3-D sync gates (O43). Applied to ELECTRIC components only (see build_source_terms).
+    3-D sync gates. Applied to ELECTRIC components only (see build_source_terms).
     """
     from devito.symbolics import retrieve_functions
     grid = getattr(field, 'grid', None)
@@ -1349,7 +1332,7 @@ def _whole_node_shifts(f, fn):
 
     That is what an average onto a staggered point looks like after Devito expands it
     (0.5 C(x) + 0.5 C(x + dx)), so :func:`material_at_injection_corners` can handle each term.
-    (O165-A, architect ruling on O43: the injection multiplies by the same stagger-averaged
+    (The injection multiplies by the same stagger-averaged
     coefficient the update uses.)"""
     import sympy
     for i, ref, d in zip(f.indices, fn.indices_ref, fn.dimensions):
@@ -1389,7 +1372,7 @@ def material_at_injection_corners(interp, field, expr, sparse):
 
     Notes for maintainers
     ---------------------
-    The detailed record follows (O165-A, user-approved, architect-reviewed design).
+    The implementation details follow.
 
     THE PHYSICS. The engines march u <- u + dt^2 * m * (L u + f): the material m (velocity squared,
     1/P, the electric update coefficient, a buoyancy ...) multiplies the whole right-hand side AT EACH
@@ -1398,7 +1381,7 @@ def material_at_injection_corners(interp, field, expr, sparse):
     its OWN material. Devito reads every material inside an injected expression once per point, at
     the base corner of the window, and uses that one value for every corner ("vp[posx] at all points",
     Devito's comment); O154 then sampled one value per point on the host. Both give m_corner * w_k * s.
-    Measured consequences of the one-value form (evidence_O165): the time Jacobians' transpose misses
+    Measured consequences of the one-value form: the time Jacobians' transpose misses
     by 1e-4 .. 2e-3 for off-node stations, the telegrapher Jacobian is wrong to first order for an
     off-node shot, and the injected amplitude jumps by about |m2 - m1| / m when a shot crosses a cell
     face (O165-A gate 4). O40 (maxwell transmitter's material factor) is the same defect.
@@ -1444,7 +1427,7 @@ def material_at_injection_corners(interp, field, expr, sparse):
 def _called_from_geohawk():
     """True when the nearest caller outside Devito (and outside this hook) is a GeoHawk module.
     This is what keeps the hook to GeoHawk's own injections: a user's ``src.inject(...)`` in their
-    own Devito code reaches the original Devito method untouched (user ruling 2026-10-08)."""
+    own Devito code reaches the original Devito method untouched."""
     import sys
     f = sys._getframe(2)
     while f is not None:
@@ -1477,7 +1460,7 @@ def _install_node_sampled_injection():
 
     def inject(self, field, expr, implicit_dims=None):
         if _NODE_SAMPLING and _called_from_geohawk():
-            # O165-A (architect-reviewed design, evidence_O165A/tex): each grid material inside the
+            # Each grid material inside the
             # injected expression is read at the node that receives each weight, s * w_k * m_k.
             # _PER_NODE_MATERIAL = False restores O154's one value per point (gates and strikes only).
             # the sparse object OF THE INTERPOLATOR BEING CALLED (with colouring: the colour object being
@@ -1499,7 +1482,7 @@ _install_node_sampled_injection()
 
 
 class _TimeLockedAmplitudes(SparseFunction):
-    """The per-point amplitudes of a SharedWaveform injection (O106): a time-independent
+    """The per-point amplitudes of a SharedWaveform injection: a time-independent
     SparseFunction whose injection loop must still run INSIDE the time loop.
 
     WHY THE SUBCLASS. Devito 4.8.21 orders an injection's iteration space as
@@ -1517,7 +1500,7 @@ class _TimeLockedAmplitudes(SparseFunction):
 
 
 def shared_waveform_injection(wav, locs, devito_grid, key, target, scale, sign=+1.0, wav_name=None):
-    """Injection terms for a SharedWaveform source (O106): ``target += sign * amp[i] * w[t] * scale``
+    """Injection terms for a SharedWaveform source: ``target += sign * amp[i] * w[t] * scale``
     at the points ``locs`` (already in the operator's active dimensions, stagger-compensated by the
     caller), without ever forming the (nt, npoint) array. The points carry only their amplitude
     (a time-independent sparse function, npoint numbers) and the wavelet is a 1-D function of the
@@ -1525,7 +1508,7 @@ def shared_waveform_injection(wav, locs, devito_grid, key, target, scale, sign=+
     11000 points x 112000 steps).
 
     ONE expression shape for every amplitude value: the operator is never changed by inspecting
-    the data (the library's "declared, never detected" rule; architect review O106 round 2 --
+    the data (the library's "declared, never detected" rule --
     a v1 special case that dropped the factor when all amplitudes were 1 was removed).
 
     Agreement with the array path (a PointSource carrying W = a w) is a ROUND-OFF statement, not
@@ -1533,7 +1516,7 @@ def shared_waveform_injection(wav, locs, devito_grid, key, target, scale, sign=+
     term has more than two non-trivial factors and SymPy orders Mul(amp, wav, scale...) and
     Mul(src, scale...) differently; the printed (and on a device, executed) multiplication order
     can then differ by one rounding, and for random amplitudes the shared term is
-    weight * w * a while the array term is weight * fl(a * w). Measured (O106): <= 3.3e-15
+    weight * w * a while the array term is weight * fl(a * w). Measured: <= 3.3e-15
     relative on the propagated fields, CPU and device; the gate threshold is 1e-13. Bitwise
     agreement at amp = 1 is often observed on the CPU and is a bonus, not a property.
     ``wav_name`` names the 1-D wavelet function (default ``src_<key>``)."""
@@ -1645,7 +1628,7 @@ def auto_gaussian_sigma(locations, spacing, active_dims=(0, 1, 2)):
 
 
 #############################################################################
-# Footprint projection (O107): ONE definition of the spatial weights of a sparse station
+# Footprint projection: ONE definition of the spatial weights of a sparse station
 #############################################################################
 #: Kaiser-window beta for a windowed-sinc interpolator of half-width r nodes (2r nodes per axis),
 #: Hicks (2002, Geophysics 67(1), Table 2). The half-width and beta go together: ACM's prototype
@@ -1698,7 +1681,7 @@ def _axis_projection(u0, kind, half, interpolation, r, trunc):
     gp = np.rint(u0).astype(np.int64)
     offs = np.arange(-R + 1, R + 1)
     d = np.abs((gp[:, None] + offs[None, :]) - u0[:, None])            # (npt, 2R)
-    # HOST MEMORY (O107-A fix, hub 2026-10-05, Section 7.2 glacier migration: peak RSS 15.4 -> 36.1 GB):
+    # HOST MEMORY (Section 7.2 glacier migration: peak RSS 15.4 -> 36.1 GB):
     # the quadrature below holds a (rows, 2R, pieces, 32) buffer -- ~2 MB per station per axis for a
     # Gaussian of 2.5 cells -- so evaluating all 13,225 stations at once built ~28 GB of temporaries
     # and spent ~100 s. Two changes, neither touching a weight:
@@ -1766,7 +1749,7 @@ def _axis_point(u0, interpolation, r):
 
 
 def footprint_coefficients(locs, footprint, spacing, sizes, radius_cells=None, lattice_axes=()):
-    """THE single source of footprint weights (O107; architect review sections 2, 9, 11, 12).
+    """THE single source of footprint weights.
     Every injection (source), extraction (receiver), both sides of an adjoint and the line
     expansion take their coefficients from here, so a transpose pair is built from the same
     numbers by construction.
@@ -1784,8 +1767,7 @@ def footprint_coefficients(locs, footprint, spacing, sizes, radius_cells=None, l
              coordinates that happen to equal a node: user coordinates always take the default
              kernel (the 1-ulp position trap, B2-7). Why it exists: a Kaiser table evaluated on an
              exact node leaves sinc residues of ~3e-17 on the other 2r-1 nodes of its window, and at
-             r = 6 the end stations of a line reached past the grid (architect review section 13
-             follow-up; test_maxwell_solver_consistency::test_line_gaussian_matches_2d_tm_gaussian).
+             r = 6 the end stations of a line reached past the grid (see test_maxwell_solver_consistency::test_line_gaussian_matches_2d_tm_gaussian).
     Returns (gridpoints (npt, nd) int, coeffs (npt, nd, 2R), R, info) in the layout of Devito's
     PrecomputedSparseTimeFunction (slot i of point p sits at cell gridpoints[p, d] - R + 1 + i).
 
@@ -1845,7 +1827,7 @@ def footprint_coefficients(locs, footprint, spacing, sizes, radius_cells=None, l
 
 
 def classify_footprint_nodes(gridpoints, coeffs, R, shape, dFD, footprint, what):
-    """The boundary rule (architect review section 4, written once for both paths). The nodes a
+    """The boundary rule. The nodes a
     footprint actually touches (non-zero weight) must lie
       1. inside the active grid -- else raise (a window cut by the grid edge would silently
          change the aperture);
@@ -1934,7 +1916,7 @@ class _NeedsNodeMap(Exception):
 
 def footprint_frames(fp, npt, active_dims):
     """Per-station element frames (normals (npt, 3), tangents (npt, 3) or None), or None for an
-    unoriented footprint. Angles (architect 14.2 / 14.3) or the canonical vectors (14.6), each a
+    unoriented footprint. Angles or the canonical vectors (14.6), each a
     scalar (shared) or one per element. 2-D angles live on the model's two active axes (a, b) in
     increasing index order: n = -sin(alpha) e_a + cos(alpha) e_b, t = cos(alpha) e_a + sin(alpha) e_b.
     A 2-D normal given as a vector gets the same convention's tangent, t = n_b e_a - n_a e_b."""
@@ -1978,7 +1960,7 @@ def _station_footprint(fp, normal, tangent=None):
 def _station_tangents(fp, frames, nd):
     """Per-element tangents to hand to _station_footprint, or None. The tangent orients a 3-D box only;
     with angles it is R e_x (roll 0 unless given), and it is passed when it can matter -- an (a, b)
-    edge pair, or an explicit tangent / roll, which a per-grid-axis triple then refuses (architect B2)."""
+    edge pair, or an explicit tangent / roll, which a per-grid-axis triple then refuses."""
     if frames is None or frames[1] is None or nd != 3:
         return None
     pair = fp.kind == 'box' and np.ndim(fp.size) == 1 and len(fp.size) == 2
@@ -1990,7 +1972,7 @@ def _station_tangents(fp, frames, nd):
 def shared_orientation(fp, npt, active_dims):
     """The footprint as ONE canonical footprint when every element has the same orientation (or none);
     None when orientations differ per element (the entry then takes the sub-point path whole,
-    architect 14.5: no automatic regrouping)."""
+    no automatic regrouping)."""
     fr = footprint_frames(fp, npt, active_dims)
     if fr is None:
         return fp
@@ -2004,9 +1986,9 @@ def shared_orientation(fp, npt, active_dims):
 def _element_tangent(n, tangent, what):
     """The first edge t1 of a 3-D box: the given tangent, made orthogonal to the unit normal n (left as
     given when already exactly orthogonal, so a 90-degree turn of exact vectors stays exact), or by
-    default +x projected onto the element plane (+y when n is along x) -- architect, B2.
+    default +x projected onto the element plane (+y when n is along x).
     This default is for the VECTOR input (normal= without tangent=) only. With ANGLES the first edge
-    is always R e_x (roll 0 unless given; Footprint docstring, architect 14.3): the roll's zero is
+    is always R e_x (roll 0 unless given; Footprint docstring): the roll's zero is
     fixed by the Euler angles and does not follow the azimuth, so the two rules differ in general."""
     if tangent is None:
         e = np.array([1.0, 0.0, 0.0]) if (n[1] != 0.0 or n[2] != 0.0) else np.array([0.0, 1.0, 0.0])
@@ -2021,7 +2003,7 @@ def _element_tangent(n, tangent, what):
 
 
 def _same_spacing(vals, rtol):
-    """Equal grid spacings up to ``rtol`` relative (O133): a Devito grid recomputes its spacing in
+    """Equal grid spacings up to ``rtol`` relative: a Devito grid recomputes its spacing in
     its own dtype from the extent, so on a float32 grid two axes of the same nominal spacing can
     differ by a few float32 ulps -- rounding, not anisotropy (measured: 5.999999848e-05 vs
     6.000000212e-05 for 0.06 mm)."""
@@ -2039,16 +2021,16 @@ def oriented_plan(fp, active_dims, spacing, what, line_ax=None, spacing_rtol=0.0
     """How a Footprint is evaluated on this grid (O107 stage B1):
       ('separable', fp_axis_aligned, None)  -- per-axis 1-D tables (stage A). A ``normal`` exactly
           along a grid axis lands here as the equivalent normal=None footprint, so its weights are
-          the axis-aligned ones BITWISE (architect 10.4 (4)).
+          the axis-aligned ones BITWISE.
       ('segment', fp, {'tangent': (2,), 'half': node units})  -- an oblique 2-D element.
       ('disc', fp, {'normal_axis': k, 'radius': node units})  -- a disc in a grid plane (3-D).
       ('tilted', fp, {'normal': (3,), 'tangent': (3,) or None, 'size': node units})  -- a 3-D box or
           disc whose normal is not along a grid axis (stage B2); size = (a, b) edges or the diameter.
-    3-D box sizes (architect, B2): an (a, b) PAIR is the edge lengths in the element's own frame, a
+    3-D box sizes: an (a, b) PAIR is the edge lengths in the element's own frame, a
     along t1 = tangent and b along t2 = n x t1; a missing tangent is +x projected onto the element
     plane (+y when the normal is along x). A per-grid-axis TRIPLE keeps its stage-A meaning and is
     legal only for a normal along a grid axis, without a tangent / roll (it would not turn with them).
-    Rules (architect 10.3, 10.4): the normal may only have components on active axes; along the
+    Rules: the normal may only have components on active axes; along the
     normal the thickness is zero and not a parameter; 'tangent' exists only for a tilted 3-D box;
     an oblique element needs the same spacing on its two in-plane axes."""
     from GeoHawk.containers import Footprint
@@ -2153,14 +2135,14 @@ def oriented_plan(fp, active_dims, spacing, what, line_ax=None, spacing_rtol=0.0
     if not _same_spacing(sp[:2], spacing_rtol):
         raise NotImplementedError(f"{what}: an oblique element needs equal spacing on its two in-plane axes."
                                   + _spacing_note(sp[:2], spacing_rtol))
-    t = np.array([n[act[1]], -n[act[0]]])                  # architect 14.2: t = n_b e_a - n_a e_b
+    t = np.array([n[act[1]], -n[act[0]]])                  # t = n_b e_a - n_a e_b
     half = (0.5 * float(size) if fp.kind == 'box' else float(size)) / sp[0]
     return 'segment', fp, {'tangent': t, 'half': half}
 
 
 def footprint_node_map(footprint, locs, locs3, spacing, active_dims, dFD, what, line_ax=None):
     """Sub-point map for footprints that do not factor axis by axis, or whose orientation differs per
-    element (O107 B1, architect 14.5): (subpoints (ns, nd) int64 node indices, W scipy.sparse.csr
+    element: (subpoints (ns, nd) int64 node indices, W scipy.sparse.csr
     (npoint, ns), one non-zero per column = the owning element's weight). Element p's weights sum to
     1. Axis-aligned elements in such an entry are expanded from their stage-A tables (outer
     product), so every element is the same operator whichever path the entry takes."""
@@ -2241,7 +2223,7 @@ def footprint_node_map(footprint, locs, locs3, spacing, active_dims, dFD, what, 
                 nodes[:, kn] = np.tile(cells_n, pn.shape[0])
                 w = np.multiply.outer(pw / raw, wn).ravel()
             rows.append(np.full(w.size, p)); keys.append(nodes); vals.append(w)
-    # architect 14.5: every (element, node) pair is its own sub-point -- nodes shared by two elements
+    # Every (element, node) pair is its own sub-point -- nodes shared by two elements
     # are NOT merged (merging changes the rounding and blurs which element an adjoint reading belongs
     # to); the injection does the summing. W[p, j] is element p's weight on sub-point j.
     allk = np.concatenate(keys, axis=0).astype(np.int64)
@@ -2262,7 +2244,7 @@ def footprint_plan(footprint, locs, locs3, devito_grid, dFD, what, active_dims, 
     """('points', None) | ('separable', (gp, coeffs, R)) | ('nodes', (nodes, W)) for a station set."""
     d = dict(dFD or {})
     d['_devito_shape'] = tuple(int(n) for n in devito_grid.shape)
-    # O133: equal-spacing checks tolerate the grid dtype's own rounding of the spacing (8 ulp)
+    # equal-spacing checks tolerate the grid dtype's own rounding of the spacing (8 ulp)
     d['_spacing_rtol'] = 8.0 * float(np.finfo(np.dtype(devito_grid.dtype)).eps)
     try:
         tab = footprint_table(footprint, locs, locs3, devito_grid.spacing, active_dims, d, what, line_ax)
@@ -2433,17 +2415,17 @@ def footprint_sparse(name, footprint, locs, locs3, devito_grid, nt, dFD, what, a
 
 
 def refuse_footprint_source_under_mpi(plan, devito_grid, what):
-    """Fail closed on a footprint SOURCE under an MPI domain decomposition (O134).
+    """Fail closed on a footprint SOURCE under an MPI domain decomposition.
 
     A footprint whose plan is 'separable' or 'nodes' is injected through a Devito
     PrecomputedSparse(Time)Function (``footprint_sparse`` / ``footprint_injection``). Under a
     decomposed grid that path is not supported by this library. Measured on f00e6fb, 2-D, 2 ranks,
-    CPU (GPR_FWI_WORKSPACE/evidence_O134_footprint_mpi/base_matrix/): 13 of 24 runs of a separable
+    CPU: 13 of 24 runs of a separable
     footprint source (six engines, array and SharedWaveform, two positions) died with SIGSEGV
     (rc 139) or a glibc heap abort (rc 134) -- the heap is corrupted, so whether and where it dies
     varies run to run -- and one run that finished (acoustic_vd, source a few cells inside rank 0)
     returned a trace 1.1e-7 relative off the 1-rank trace with no error. Found by bob in O133
-    (rc 139, evidence_O133_injection_atomic/mpi_base/fp_k2.log). The receiver side refuses its
+    (rc 139). The receiver side refuses its
     sub-point path the same way (build_receiver_terms); this is the transmit-side counterpart,
     stricter because a wrong source corrupts the whole wavefield.
 
@@ -2584,7 +2566,7 @@ def build_source_terms(sources, field_map, devito_grid, time_range,
     # the same reasoning as a snapshot request (an fp32 march gains nothing from an fp64
     # payload, and the caller who typed it is relying on precision that will not exist).
     source_payload_dtype(sources, sim_dtype, footprint_ok=True)
-    # O107 catch-all: an entry that CARRIES a footprint must arrive with dFD saying so; a route
+    # an entry that CARRIES a footprint must arrive with dFD saying so; a route
     # that never mapped it (apply_source_geometry with the real dFD) would otherwise inject the
     # stations as points -- refused instead.
     if resolve_footprint(sources) is not None and dFD.get('source_type', 'point') not in (
@@ -2610,11 +2592,11 @@ def build_source_terms(sources, field_map, devito_grid, time_range,
 
     for comp_key, waveform in sources.waveforms.items():
         target_field = field_map[comp_key]
-        # O165-A (architect ruling on O43): an ELECTRIC transmitter is multiplied by the coefficient its target
+        # O165-A: an ELECTRIC transmitter is multiplied by the coefficient its target
         # field's own update uses at the sample (material_at_field). Scope is the electric components only:
         # a magnetic-current source keeps the node coefficient -- the Maxwell instruments' permeability leg
         # injects magnetic sources and is built on that convention (MEASURED: averaging there turned the 2-D TM
-        # mu column's Taylor slope from 2 to 1, evidence_O165A/logs/g3p). Every other engine's components
+        # mu column's Taylor slope from 2 to 1). Every other engine's components
         # (p, fz, E of the telegrapher, ...) either do not start with 'E' or sit on the node, where this is a
         # no-op.
         scale = scaling_for(comp_key)
@@ -2647,7 +2629,7 @@ def build_source_terms(sources, field_map, devito_grid, time_range,
                         _shift[list(active_dims).index(_la)] = 0.0
                 locs = locs - _shift
             if isinstance(wav, SharedWaveform):
-                # O106: one wavelet for every point -- see shared_waveform_injection.
+                # one wavelet for every point -- see shared_waveform_injection.
                 if sparse_out is not None:
                     raise NotImplementedError("sparse_out: a SharedWaveform injection keeps its carrier inside "
                                               "shared_waveform_injection; its data cannot be rewritten later")
@@ -2668,7 +2650,7 @@ def build_source_terms(sources, field_map, devito_grid, time_range,
         elif isinstance(waveform, SharedWaveform) and source_type not in ('footprint', 'line_footprint'):
             # TypeError, like every other refusal of a SharedWaveform: the O106 through-gate admits
             # exactly two outcomes per consumer (consistent with expand(), or this TypeError).
-            # O107 B1: the projection footprint takes it (one wavelet x per-station amplitude).
+            # the projection footprint takes it (one wavelet x per-station amplitude).
             raise TypeError(
                 f"source_type={source_type!r} does not take a SharedWaveform (it does on 'point', 'line' "
                 f"and the projection footprint); pass SharedWaveform.expand() if the memory is acceptable.")
@@ -2680,8 +2662,8 @@ def build_source_terms(sources, field_map, devito_grid, time_range,
                 f"Acquisition (footprint=Footprint(...) or gaussian_sigma=), not by hand.")
 
         elif source_type == 'dense_gaussian':
-            # The pre-O107 whole-grid Gaussian, kept as an EXPLICIT choice (Footprint(method='dense'),
-            # user ruling 2026-10-04): one grid Function (node-sampled exp, renormalised over the
+            # The pre-O107 whole-grid Gaussian, kept as an EXPLICIT choice (Footprint(method='dense')):
+            # one grid Function (node-sampled exp, renormalised over the
             # grid) times ONE wavelet, injected once per step at O(grid) cost, independent of the
             # number of stations. It used to take wf[:, 0] silently when given several traces;
             # that is now refused -- the dense footprint is a single-wavelet operator.
@@ -2705,7 +2687,7 @@ def build_source_terms(sources, field_map, devito_grid, time_range,
             src_term += [Inc(target_field.forward, expr)]
 
         elif source_type in ('footprint', 'line_footprint'):
-            # The projection footprint (O107): every station keeps its own trace (or, with a
+            # The projection footprint: every station keeps its own trace (or, with a
             # SharedWaveform, one wavelet times its amplitude) and is spread by
             # w_j = (K * phi)(x_j - x_0); footprint_coefficients / footprint_subpoint are the one
             # source of the numbers, here and on the receiver / adjoint side.
@@ -2733,7 +2715,7 @@ def build_source_terms(sources, field_map, devito_grid, time_range,
                 locs = locs - _shift
             plan = footprint_plan(fp, locs, src_locs, devito_grid, dFD, f'source {comp_key!r}', active_dims,
                                   line_ax)
-            # O134: refused here -- after the plan (a zero-aperture hat footprint is a plain
+            # refused here -- after the plan (a zero-aperture hat footprint is a plain
             # PointSource and stays legal) and BEFORE the dispatch, so all three PrecomputedSparse
             # builders below (footprint_sparse; footprint_injection separable / sub-point) are behind it.
             refuse_footprint_source_under_mpi(plan, devito_grid, f'source {comp_key!r}')
@@ -2761,7 +2743,7 @@ def build_source_terms(sources, field_map, devito_grid, time_range,
                 src_term += src.inject(field=target_field.forward,
                                        expr=(-src * scale if sign < 0 else src * scale))
                 continue
-            # O107 B1: a SharedWaveform on any footprint, and every sub-point (oblique / disc) footprint
+            # a SharedWaveform on any footprint, and every sub-point (oblique / disc) footprint
             if sparse_out is not None:
                 raise NotImplementedError("sparse_out: this footprint path keeps its sparse object inside "
                                           "footprint_injection; its data cannot be rewritten later")
@@ -2905,7 +2887,7 @@ def build_receiver_terms(receivers, field_map, devito_grid, time_range, active_d
             coords = coords - stagger_coordinate_shift(field, devito_grid, active_dims)
         fp = resolve_footprint(receivers)
         if fp is not None:
-            # A finite receiver aperture (O107, architect 3b): the SAME footprint operator as a
+            # A finite receiver aperture: the SAME footprint operator as a
             # source, read transposed -- footprint_coefficients supplies the numbers, so a
             # footprint receiver is exactly the adjoint of a footprint source at that station.
             if fp.method == 'dense' or getattr(receivers, 'geometry', 'point') != 'point':
@@ -2946,7 +2928,7 @@ def build_receiver_terms(receivers, field_map, devito_grid, time_range, active_d
 #############################################################################
 
 def source_payload_dtype(sources, sim_dtype, read_as=None, footprint_ok=False):
-    """THE one place the library applies the source-dtype policy (O108): a source payload is
+    """THE one place the library applies the source-dtype policy: a source payload is
     NEVER WIDER than the engine. Every route that reads source waveforms -- the shared
     ``build_source_terms`` and every engine's direct-read paths (band save, band / hybrid
     reverse undo, post-stack reversal, checkpoint recompute, strip reverse, the Born
@@ -2971,7 +2953,7 @@ def source_payload_dtype(sources, sim_dtype, read_as=None, footprint_ok=False):
     path reads float64 by design) -- the refusal is applied either way."""
     if sources is not None:
         resolve_storage_dtype(sources, sim_dtype, 'sparse_injections entry')
-        # O107: a route that reads the payload ITSELF cannot honour a footprint (only
+        # a route that reads the payload ITSELF cannot honour a footprint (only
         # build_source_terms can); it refuses here instead of injecting the stations as points.
         # Routes that only time-reverse the payload and then inject through build_source_terms
         # (post-stack migration) pass footprint_ok=True.
@@ -2983,11 +2965,11 @@ def source_payload_dtype(sources, sim_dtype, read_as=None, footprint_ok=False):
 
 
 def storage_request_dtype(request, sim_dtype, label, kind):
-    """THE one place the reconstruction routes apply the storage-precision rule (O113).
+    """THE one place the reconstruction routes apply the storage-precision rule.
 
     Before O113 only the forward run's streaming output read a storage request's precision; the
     checkpoint, band and hybrid reconstructions of five engines read the request's components and
-    times and IGNORED its dtype in both directions (measured 2026-10-05, evidence_O113_recon_dtype/):
+    times and IGNORED its dtype in both directions (measured 2026-10-05):
     a float32 engine asked for float64 snapshots ran and returned float32 -- the caller believing
     in digits that were never computed -- and a float64 engine asked for float32 snapshots to save
     memory ran and returned float64. Every reconstruction entry now obtains the precision from here.
@@ -2995,7 +2977,7 @@ def storage_request_dtype(request, sim_dtype, label, kind):
     ``kind='snapshot'`` (a WavefieldParams of wavefield_extractions): EXACTLY the forward rule,
     :func:`resolve_storage_dtype` -- None follows the engine, narrower is honoured (the frames are
     converted on the way out, as the forward run does), wider is refused. One request means the
-    same thing on the forward run and on a reconstruction (architect ruling O113, policy A).
+    same thing on the forward run and on a reconstruction.
 
     ``kind='checkpoint'`` / ``'band'`` (CheckpointParams / BoundaryBandParams): only "follow the
     engine" is implemented. None or the engine's own precision is accepted; anything else --
@@ -3103,7 +3085,7 @@ _RANK_LOCAL_SCOPES = []
 
 
 class rank_local_memory_storage:
-    """INTERNAL STORAGE vs A GLOBAL SNAPSHOT FOR THE USER (O136).
+    """INTERNAL STORAGE vs A GLOBAL SNAPSHOT FOR THE USER.
 
     Under MPI, ``storage='memory'`` on a public verb would have to hand the caller one global
     array, and no in-RAM stitch exists: :func:`run_and_stream` refuses it, unchanged. A library
@@ -3134,8 +3116,8 @@ def rank_local_scope():
 
 
 def refuse_global_snapshot_under_mpi(where: str):
-    """THE ONE MARKER for every route that hands frames back in ``res.wavefield_extractions``
-    (O136). Under MPI a frame is this rank's block; handing it to a USER would look like the
+    """THE ONE MARKER for every route that hands frames back in ``res.wavefield_extractions``.
+    Under MPI a frame is this rank's block; handing it to a USER would look like the
     global field and is refused -- unless the caller is a library builder inside
     :func:`rank_local_memory_storage`, which asked for internal, rank-local storage. Engine verbs
     whose frames do not come through :func:`run_and_stream` (checkpoint replay, revolve, band
@@ -3204,7 +3186,7 @@ def run_and_stream(op, grid, devito_grid, field_map, active_dims,
     if memory_sink is None:
         memory_sink = dFD.get('_memory_sink')
     any_mem = any(getattr(wp, 'storage', 'disk_stream') == 'memory' for wp in rec_list + slc_list)
-    # O136: the refusal is about RETURNING A GLOBAL SNAPSHOT, which stays refused under MPI. A
+    # the refusal is about RETURNING A GLOBAL SNAPSHOT, which stays refused under MPI. A
     # library caller inside rank_local_memory_storage() asks for INTERNAL storage instead and
     # gets its own block back. Every condition below is the same on every rank, so a refusal is
     # raised by all of them together.
@@ -3613,7 +3595,7 @@ def apply_source_geometry(dFD, sources, engine='', geometries=('point', 'line'),
     waveform itself passes False and a footprint dies LOUDLY here instead of being injected as a
     point (O107; the 2026-08-13 audit lock, now per route instead of per engine).
 
-    Mapping (user rulings 2026-10-04): a footprint -- including gaussian_sigma=s -- becomes the
+    Mapping: a footprint -- including gaussian_sigma=s -- becomes the
     projection footprint, source_type 'footprint' ('line_footprint' with geometry='line'), default
     interpolation 'kaiser'; Footprint(method='dense') is the explicit pre-O107 whole-grid Gaussian,
     source_type 'dense_gaussian' (point geometry, one wavelet)."""
@@ -3768,7 +3750,7 @@ def normalize_channel(entries, name, max_entries=None):
     return entries
 
 
-#: component names of an ORIENTED force source / velocity receiver (O107 B1; user ruling 2026-10-05):
+#: component names of an ORIENTED force source / velocity receiver:
 #: 'f_normal' = force along the element normal, 'v_normal' = n . v at the element.
 ORIENTED_FORCE, ORIENTED_VELOCITY = 'f_normal', 'v_normal'
 
@@ -3792,8 +3774,8 @@ class _PlanEntry(tuple):
 
 
 def expand_oriented_components(e, name, active_dims=None):
-    """An entry carrying 'f_normal' (sources) or 'v_normal' (receivers) as the ordinary per-axis components
-    (O107 B1, architect 10.1): 'f_normal' with waveform w becomes f_c = n_c w for every axis with
+    """An entry carrying 'f_normal' (sources) or 'v_normal' (receivers) as the ordinary per-axis components:
+    'f_normal' with waveform w becomes f_c = n_c w for every axis with
     n_c != 0, each injected on its own staggered nodes through the engine's ordinary force path (so
     the acoustic_vd per-cell buoyancy carrier and the free-surface adjoint mask apply unchanged);
     'v_normal' becomes the velocity components it is read from (combined after the run by
@@ -3856,7 +3838,7 @@ def refuse_stations_outside_the_grid(acq, grid, what='sparse entry'):
         bad = np.nonzero((locs[:, k] < lo - tol) | (locs[:, k] > hi + tol))[0]
         if bad.size:
             i = int(bad[0])
-            # GRID_ORIGIN_ABSOLUTE (user ruling 2026-10-20): the caller gave ABSOLUTE coordinates, so the
+            # GRID_ORIGIN_ABSOLUTE: the caller gave ABSOLUTE coordinates, so the
             # message also states the station and the grid in that frame. The padded grid's origin is the
             # absolute position of its first node (Grid.pad_pml), so absolute = frame + origin. The test
             # itself is unchanged: it is made in the placement frame, where the grid is [0, (n-1) h].
@@ -3894,7 +3876,7 @@ def merge_sparse_entries(entries, name, active_dims=None):
         lo += n
     if len(entries) == 1:
         return entries[0], plan
-    # O107 B1: entries may be merged when, component by component, EVERY entry carries a
+    # entries may be merged when, component by component, EVERY entry carries a
     # SharedWaveform with the bitwise-same wavelet (a supershot of oriented elements: one pulse,
     # per-element amplitudes) -- the merge concatenates the amplitudes and stays nt + points.
     # Anything else that mixes in a SharedWaveform still refuses (it would have to expand).
@@ -3958,7 +3940,7 @@ def merge_sparse_entries(entries, name, active_dims=None):
     if mixed_fp:
         merged.gaussian_sigma = None
         merged.footprint = FootprintGroups([(lo_, hi_, f) for (_, lo_, hi_), f in zip(plan, fps)])
-    # O133 (user ruling 2026-10-07): each component's point source carries ONLY the points of the
+    # each component's point source carries ONLY the points of the
     # entries that have that component. The merged table keeps its full width (the extraction side
     # and the split plan read it); build_source_terms slices by these columns. Before: every
     # component's source held all N points with zero traces where an entry lacked it, which
@@ -3983,7 +3965,7 @@ def split_sparse_outputs(merged_out, entries, plan):
         o = copy.deepcopy(e)
         o.waveforms = {c: np.asarray(merged_out.waveforms[c])[:, lo:hi] for c in comps}
         if ori:
-            # O107 B1: n . v per element, summed in the fixed order x, y, z
+            # n . v per element, summed in the fixed order x, y, z
             n = next(pe.normals for ee, pe in zip(entries, plan) if ee is e)
             parts = [(n[:, k][None, :], o.waveforms.pop('v' + ax)) for k, ax in enumerate('xyz')
                      if np.any(n[:, k] != 0.0)]
@@ -4381,7 +4363,7 @@ def mpi_gather_receiver_data(receivers, receivers_devito, active_dims):
     ``active_dims`` is unused now that matching is index-based; it is kept in the signature
     because it is part of this function's contract with five propagator modules.
 
-    Every rank (O130, user ruling 2026-10-06: every process returns the full data): the columns are
+    Every rank: the columns are
     gathered onto rank 0 and placed there, then the assembled (nt, N_total) array is broadcast, so every
     rank's ``receivers.waveforms`` holds the same array, bitwise, and every rank returns ``receivers``.
     Before O130 only rank 0 did; the other ranks returned None, or (in the engines that fell back on the
@@ -4551,8 +4533,7 @@ def omega_eff(f, dt):
     invisible in a waveform and fatal to anything second-order, e.g. it degrades an
     explicit Gauss-Newton step to a first-order one. Measured on the acoustic engine by
     deliberately substituting ``omega``: 8.2e-5 at 5 Hz and 2.1e-3 at 25 Hz with
-    dt = 1 ms, matching ``(omega dt)^2/12`` to two significant figures
-    (GPR_FWI_WORKSPACE/jacobian_onthefly_dft_acoustic, gate B ablation, 2026-08-14).
+    dt = 1 ms, matching ``(omega dt)^2/12`` to two significant figures.
 
     Pairs with :class:`~GeoHawk.containers.WavefieldFrequencyParams`
     and :func:`build_dft_accumulators`, which supply ``U(f)`` itself.
@@ -4638,7 +4619,7 @@ def _dft_stride_dims(freq_params, devito_grid, grid, pad, staggered_by_comp):
     # DFT_STRIDE_LIMITS (backlog DFT-TIME-ONLY-STRIDE): companions exist because a THINNED axis drops
     # the k-1 neighbour. A time-only stride (1, 1, 1, s_t) keeps every cell, so no component needs a
     # companion and nothing below applies. Before this, pad % 1 == 0 refused every staggered
-    # component under a time-only stride, against the user ruling of 2026-10-12 that time and space
+    # component under a time-only stride, although time and space
     # can both be decimated.
     space_thinned = any(stride[a] > 1 for a in model_axes)
     for comp, stag in staggered_by_comp.items():
@@ -4648,7 +4629,7 @@ def _dft_stride_dims(freq_params, devito_grid, grid, pad, staggered_by_comp):
         # MIXED: this component is shifted along an axis that keeps every cell while another axis is
         # thinned. Its node average along the unthinned axis would need the stride-1 average, and the
         # Jacobians handle a strided component only through companions -- the two are not wired
-        # together, so this is refused by name (hub ruling 2026-10-15, B2 Q3).
+        # together, so this is refused by name.
         flat = [a for a in axes if stride[a] == 1]
         if flat:
             raise NotImplementedError(
@@ -4840,7 +4821,7 @@ def build_dft_accumulators(freq_params, field_map, devito_grid, grid, sim_dtype,
             # NAME = field key + the frequency's position in the request (MPI-KERNEL-DETERMINISM, spec v1.1 sec. 7).
             # It was abs(hash((key, f))) % 10**6: Python seeds string hashes per process, so every MPI rank (and
             # every run) gave these accumulators different names -- Devito then printed a different C kernel on
-            # each rank (measured, evidence_MPI_KERNEL_DETERMINISM) and recompiled it in every new process -- and
+            # each rank (measured) and recompiled it in every new process -- and
             # two (key, f) pairs could share a tag (a 1-in-10**6 chance per pair) and so a name. The position is
             # the same on every process and unique within one request (one request = one operator). The names
             # are only labels inside the generated program; the harvest reads the returned objects, never a name.
@@ -4989,8 +4970,8 @@ def harvest_dft_accumulators(handles, freq_params, grid=None):
             np.save(path, arr)
             mpi_print(f"  on-the-fly DFT written: {path}  {arr.shape} {arr.dtype}")
         return None
-    # O136 P3b (user ruling 2026-10-07): under MPI a USER gets the GLOBAL transform on every
-    # rank -- the same contract as the gathered traces (O130). The full array then lands on every
+    # under MPI a USER gets the GLOBAL transform on every
+    # rank -- the same contract as the gathered traces. The full array then lands on every
     # rank (memory: n_freq x components x the whole padded grid, per rank). A library builder
     # that keeps only its own cells runs inside rank_local_memory_storage() and gets the slab.
     if GLOBAL_SIZE > 1 and rank_local_scope() is None:
@@ -5041,7 +5022,7 @@ def _source_f_max_20db(sources, dt) -> float:
         return f_max
     for wav in sources.waveforms.values():
         if isinstance(wav, SharedWaveform):
-            # O106: every point carries a_i * w(t), so the peak-over-points spectrum is
+            # every point carries a_i * w(t), so the peak-over-points spectrum is
             # max|a_i| * |W(f)| and the -20 dB support is the wavelet's own.
             w = np.asarray(wav.wavelet)[:, None] * float(np.abs(wav.amplitude_array()).max(initial=0.0))
         else:
@@ -5136,8 +5117,7 @@ def check_pml_width_against_order(pml, FD_space_order: int, engine: str = '') ->
     meant to protect.
 
     RAISES, unlike ``check_grid_dispersion`` which only warns. The difference is deliberate: a
-    deliberately under-resolved grid is a legitimate experiment, a too-thin absorber is not. User
-    ruling, 2026-09-29.
+    deliberately under-resolved grid is a legitimate experiment, a too-thin absorber is not.
 
     Scope note (2026-09-29): called from MaxwellDevito only in this batch; the other five engines
     have the identical construction-time shape and are scheduled separately -- one call each, no
@@ -5328,7 +5308,7 @@ def parse_boundary_condition(pml, boundary_condition):
     boundary class is ``PMLParams``: acoustic, elastic, elastic-TTI and telegrapher. Returns
     the one PMLParams or None.
 
-    The shared layer holds only what EVERY engine implements (user ruling 2026-10-03, O103).
+    The shared layer holds only what EVERY engine implements.
     An engine with a boundary class of its own -- ``RigidWallParams`` and ``FreeSurfaceParams``
     of the variable-density acoustic engine, ``PECParams`` of the Maxwell engine -- defines
     that class in its own module, picks it out of the list itself and parses the rest; this
@@ -5414,7 +5394,7 @@ def check_slab_psi_mpi_topology(devito_grid, pml_faces, labels):
     return
 
 
-# --- O129: the rank-split contract for absorbing layers (PERMANENT, user ruling 2026-10-06) -------
+# --- O129: the rank-split contract for absorbing layers -------
 
 def _pml_layer_extents(devito_grid):
     """Every absorbing layer the grid's own SubDomains declare, as {(axis, side): thickness}.
@@ -5497,16 +5477,14 @@ def _layer_split_ok(n, side, t, ranges, r):
 
 def check_pml_layers_rank_split(devito_grid, eqs):
     """Refuse an MPI decomposition that puts any cell of an absorbing layer within the stencil read
-    radius of a rank boundary (O129; a PERMANENT contract, user ruling 2026-10-06).
+    radius of a rank boundary (O129; a PERMANENT contract).
 
     Why: the CPML regions are LOCAL (end-anchored) SubDimensions. Devito places no halo exchange
     before a loop over a local SubDimension (its reads near a rank boundary see the previous
     exchange's halo) and does not count its writes when it schedules an exchange (the neighbour
     receives the uncorrected layer cells). Either gives silently wrong results -- 1e-7 .. 1e-3
     relative to one rank, every engine, cpml_type1/2/3, on any decomposed axis. No equation order
-    avoids it: Devito schedules by data dependence, and the recursions only READ the field
-    (evidence GPR_FWI_WORKSPACE/evidence_O129_pml_mpi_split/, pure-Devito reproduction
-    pure_devito/repro_local.py, z-split readings fix/range2/).
+    avoids it: Devito schedules by data dependence, and the recursions only READ the field.
 
     The safe condition, per decomposed axis and rank: the rank holds none of the layer, or all of
     it with its inner edge at least R cells from the rank's inward boundary, where R is the

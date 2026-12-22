@@ -149,9 +149,9 @@ def elastic_poststack_rtm_devito(dFD, grid, materials, data, sim_dtype,
             raise ValueError(f"post-stack RTM data component {comp!r} is neither 'p' nor one of "
                              f"the 9 fields {BW_COMPS}.")
 
-    # FORCE-ORDER-B (user ruling Q5, 2026-10-15): recorded VELOCITY data are injected into the
+    # FORCE-ORDER-B: recorded VELOCITY data are injected into the
     # velocity rows through the one splice point, like every other velocity-row injection (between
-    # the velocity and the stress update). Measured (evidence_FORCE_ORDER_B/logs/rtm_order.log): a
+    # the velocity and the stress update). Measured: a
     # vz-data image moves by about v_mig*dt (+0.10..0.12 cell on the probe) against the old order and
     # a point reflector's peak drops ~2 %; pressure / stress data ('p', t_ij) are placed exactly as
     # before, so a 'p' image is bit for bit unchanged.

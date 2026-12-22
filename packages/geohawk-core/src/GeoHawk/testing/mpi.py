@@ -29,7 +29,7 @@ A test file binds it once::
 ``mpi_required`` is the skip mark for machines without ``mpirun`` or ``mpi4py``.
 
 A driver that is a module of this package (used from more than one test, so it cannot live next to any one
-of them; toolbox P2 rehearsal 1, architect ruling E3/E4) is started by its module name instead::
+of them) is started by its module name instead::
 
     from GeoHawk.testing.mpi import mpirun_module
     z = mpirun_module('GeoHawk.testing.mpi_driver_x', nranks, out)     # python -m GeoHawk.testing.mpi_driver_x
@@ -87,8 +87,7 @@ def _mpirun_prefix(nranks):
     # rank 0 to core 0 and rank 1 to core 1 (with 3 or more ranks, each rank to one CPU socket). This happens for
     # EVERY mpirun on the machine, and all OpenMP threads of a rank share its one core. When several mpiruns run
     # at once (pytest-xdist workers, other MPI gates, other users' jobs) the small runs all crowd onto cores 0 and 1
-    # while the other cores sit idle, and a gate can run out of its time budget. Measured on octopus nodes
-    # (evidence_TX3D_MPI_TIMEOUT, evidence_MPI_BIND_NONE): three concurrent 2-rank runs took about 3 times longer
+    # while the other cores sit idle, and a gate can run out of its time budget. Measured on the test nodes: three concurrent 2-rank runs took about 3 times longer
     # bound than unbound. Unbound, the operating system spreads the ranks over the free cores. Binding changes
     # WHERE a rank runs, not WHAT it computes: the outputs were bitwise the same either way.
     cmd = ['mpirun', '--oversubscribe', '--bind-to', 'none', '-n', str(nranks), '--quiet']

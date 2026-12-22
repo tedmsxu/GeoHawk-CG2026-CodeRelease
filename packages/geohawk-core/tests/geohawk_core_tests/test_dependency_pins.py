@@ -19,13 +19,13 @@
 """DEPS-PIN: what ``pip install geohawk-core`` installs must be what the library is validated on.
 
 Why this file exists. A student installed a GeoHawk export from scratch, exactly as its README
-said (``pip install -e .``). Two things went wrong (evidence_KY_EXPORT_TEST/):
+said (``pip install -e .``). Two things went wrong:
 
 * the package description allowed any Devito 4.8.x, so pip chose the newest one, 4.8.23. From 4.8.22 on,
   Devito changed how staggered sources are injected and receivers interpolated, and turned the
   private ``_position_map`` from a property into a method. On 4.8.23 the tutorials crash at once,
   and about 13 gates give wrong numbers WITHOUT an error. The library is validated on Devito
-  4.8.21 only (user ruling, evidence_DEVITO_4823_TRIAL/), so the pin must be exact.
+  4.8.21 only, so the pin must be exact.
 * pytest was listed only in the ``dev`` extra, but Devito's ``examples/seismic/model.py`` (which
   every GeoHawk engine imports) imports pytest under ``suppress(ImportError)`` and then applies
   ``@pytest.mark.parametrize`` at module level. Without pytest,
@@ -50,7 +50,7 @@ The checks read the package descriptions as text (CPU only, nothing is simulated
    by hand, would otherwise run the suite on an unvalidated Devito without anyone noticing);
 3. every ``devito[...]`` requirement in the core extras carries the same pin, and the ``[nvidia]``
    extra (Devito's GPU support) is one of them;
-4. pytest is a core dependency, and so is pytest-xdist (user ruling 2026-10-22): the test
+4. pytest is a core dependency, and so is pytest-xdist: the test
    configuration makes a whole-directory run parallel by default, so wherever pytest is installed
    xdist must be too, or that run silently falls back to the slow serial path;
 5. neither of the two is declared a second time in an extra;
@@ -59,8 +59,7 @@ The checks read the package descriptions as text (CPU only, nothing is simulated
    (``__version__`` in ``GeoHawk/_version.py`` next to it);
 8. in the development repository: the package descriptions are exactly those of the distributions of
    ``dev_planning/modules.toml`` plus the meta package ``geohawk``; every one carries the one release number of
-   ``dev_planning/VERSION``, asks for each GeoHawk neighbour at exactly that number (``==``, user
-   ruling 2026-10-25: all packages are released together, "lockstep"), and none of them asks for a
+   ``dev_planning/VERSION``, asks for each GeoHawk neighbour at exactly that number (``==``), and none of them asks for a
    Devito other than ``==4.8.21``.
 
 Checks 6 and 8 need files that only the development repository has (the lock file, ``dev_planning/``

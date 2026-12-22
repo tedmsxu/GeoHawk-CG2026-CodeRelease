@@ -21,7 +21,7 @@ from GeoHawk.testing.conformance import lazy_engine_module, requires_engines
 # is skipped with the reason "conformance: engine not installed: <engine>".
 MX = lazy_engine_module('maxwell', 'forward')
 
-# O66 (user order 2026-09-04; architect ruling D, 2026-09-14): every check in this file advances a
+# Every check in this file advances a
 # three-dimensional wavefield -- 6 of 6 refused by the guard in the 09-06 inventory run
 # (o66/run1_inventory_1516) -- so the whole FILE carries the cluster mark: there is nothing here that
 # would be left behind by marking it per file.

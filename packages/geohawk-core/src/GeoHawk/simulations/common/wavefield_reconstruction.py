@@ -143,7 +143,7 @@ Notes for maintainers
   19 GiB at 801^2 / nt = 4000.
 * gamma: written for the telegrapher as gamma = (sigma/eps)*dt/2 folded into the time-row
   combination (lossy identity re-verified at 3.4e-17, gate A10-id; loss immunity of the
-  field-proportional error measured flat to sigma*T/eps = 30, handoff 3.2). Neither engine passes
+  field-proportional error measured flat to sigma*T/eps = 30). Neither engine passes
   gamma != 0 today.
 * The "can it produce a positive" probe of the second read: `import devito` anywhere in this file
   would be the red.
@@ -367,7 +367,7 @@ def strip_reverse_scalar(*, bw, band, seeds, active_shape, spacing, pml_width, d
                 f"{engine} strip reverse: face {('-', '+')[s > 0]} on axis {a} expects {_expect} stored "
                 f"columns at index {fi} (pml {P - ins} + inset {ins}, extension {ext}) but the band "
                 f"holds {cols.size} there -- the declared strip geometry does not match the store.")
-        # the stored line is the model-zone face plus `ext` samples beyond each end (O19); the
+        # the stored line is the model-zone face plus `ext` samples beyond each end; the
         # beta series gets the whole line and returns the model-zone centre (n_model)
         face_shape = tuple(active_shape[b] - 2 * P + 2 * ext for b in others)
         coords = tuple(idx[cols][:, b] - (P - ext) for b in others)
@@ -384,7 +384,7 @@ def strip_reverse_scalar(*, bw, band, seeds, active_shape, spacing, pml_width, d
         ratio2 = [spacing[a] ** 2 / spacing[b] ** 2 for b in others]
         b = strip_beta_series(fs, w2[a], inv, Mt, gamma=gamma, spacing_ratio2=ratio2)
         # the beta series ran on the EXTENDED face (line in 2-D, plane in 3-D); the reverse uses
-        # the model-zone part only -- crop `ext` on both sides of every in-plane axis (O19)
+        # the model-zone part only -- crop `ext` on both sides of every in-plane axis
         betas[(a, s)] = b[(slice(None), slice(None)) + tuple(slice(ext, n - ext) for n in face_shape)]
 
     p_next = np.asarray(seeds[0], dtype=np.float64).copy()
@@ -611,7 +611,7 @@ def strip_beta_series(series, w2_inplane, inv_c2dt2, Mt, n_model=None, gamma=0.0
 _ADOPTABLE_DEFAULTS = ('strip_time_derivs', 'strip_interior')
 
 
-# ONE source for "what is a store identity" (O15): the manifest fields the reverse must never
+# ONE source for "what is a store identity": the manifest fields the reverse must never
 # adopt from the store and must hard-check against the CONSUMER's expectation. The content-
 # address identity `BAND_IDENTITY_FIELDS` (common/jacobian_time.py) is the shot-level superset used
 # for addressing; it must contain the engine/components pair, which the guards next to it
@@ -633,14 +633,14 @@ if set(_ADOPTABLE_DEFAULTS) & set(_IDENTITY_FIELDS):
 def _adopt_from_store(field, mine):
     """THE adoption rule, in one place so it can be gated directly: a caller value is taken
     from the store only when it is None AND the field is a derivable default. Identity fields
-    return False even when None -- adopting an identity is not checking it (O15)."""
+    return False even when None -- adopting an identity is not checking it."""
     return mine is None and field in _ADOPTABLE_DEFAULTS and field not in _IDENTITY_FIELDS
 
 
 def validate_band_manifest(bw, grid, sim_dtype, engine='', require_seeds=True, space_order=None,
                            expect_components=None, expect_seed_levels=None,
                            expect_material_folding=None, expect_variant=None):
-    """Collective front of :func:`_validate_band_manifest_local` (O136).
+    """Collective front of :func:`_validate_band_manifest_local`.
 
     The checks read per-rank files (each rank's band slab and seeds), so under MPI they can fail
     on some ranks only; the verdict is therefore taken collectively and every rank raises the same
@@ -679,7 +679,7 @@ def _validate_band_manifest_local(bw, grid, sim_dtype, engine='', require_seeds=
             f"the forward band save.")
     ref = type(bw).load(mp)
     problems = []
-    # --- STORE IDENTITY vs the CONSUMER (O15). Three hard checks. The store's own manifest is
+    # --- STORE IDENTITY vs the CONSUMER. Three hard checks. The store's own manifest is
     # never the reference for these -- that was the defect: a 3-component acoustic_vd store was
     # self-consistent and nobody compared it with the 1-component consumer. A LEGACY store (no
     # engine recorded) is NOT waved through: it is judged on components/seed_levels, which every
@@ -789,7 +789,7 @@ def _validate_band_manifest_local(bw, grid, sim_dtype, engine='', require_seeds=
             _want_ext = strip_extension_default(_so, engine)
             _have_ext = int(getattr(ref, 'strip_extension', 0) or 0)
             if _have_ext != _want_ext:
-                # O19 (user ruling 2026-09-02: refuse, do not emulate the old clamp): a strip
+                # A strip
                 # store without the line extension can only be reversed with the end-clamped
                 # beta series, whose floor (~3e-4 at order 8) does not shrink with resolution.
                 raise ValueError(

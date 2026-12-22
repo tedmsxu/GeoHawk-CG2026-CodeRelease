@@ -77,7 +77,7 @@ def get_mpi_rank() -> int:
 # failure: the ranks that did not raise walk on into the next collective (a halo exchange, a gather)
 # and wait there forever, so the job HANGS instead of failing (measured: the acoustic checkpoint
 # route, the telegrapher checkpoint replay and the 3-D Maxwell DFT landing probe all hung this way
-# at 2 and 3 ranks, evidence_O136_mpi_jacobian/). The two helpers below turn a per-rank decision
+# at 2 and 3 ranks). The two helpers below turn a per-rank decision
 # into a collective one: every rank votes, and either every rank raises THE SAME message or every
 # rank continues.
 #

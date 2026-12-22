@@ -17,7 +17,7 @@
 # Copyright (C) 2025-2026 Linan Xu
 
 """WHERE A BODY FORCE ENTERS THE TIME STEP -- the one splice point of the velocity-stress engines
-(acoustic_vd, elastic, elastic VTI). FORCE-ORDER-B, user ruling 2026-10-15 ("Contract B").
+(acoustic_vd, elastic, elastic VTI).
 
 THE PHYSICS. These engines march a first-order system on a staggered grid. One time step is
 
@@ -34,8 +34,7 @@ reconstruction, the coupled Born operator and the streaming gradient's adjoint m
 what the Born operator and the time-domain Jacobian linearise, so the three are one operator family.
 
 Before FORCE-ORDER-B the simulation added a force AFTER the whole step (the stresses felt it one
-dt later). That LEGACY order moves force-source data by 10-17 % of the trace peak (measured,
-evidence_TX_CELL_AUDIT). It stays reachable only through the private ``dFD['born_source_order'] =
+dt later). That LEGACY order moves force-source data by 10-17 % of the trace peak. It stays reachable only through the private ``dFD['born_source_order'] =
 False``, for two internal, self-consistent constructions that were derived on it: the explicit
 ordering kernel of the acoustic_vd time-domain Jacobian and the ``_legacy_source_order`` marker of
 the elastic one. It is not a user option.
@@ -47,7 +46,7 @@ THE STRUCTURAL GATE. :func:`order_step` returns the step with the injections in 
 remembers which terms are velocity-row injections; :func:`require_force_splice`, called at every
 Operator site of these engines, raises if the term list carries a velocity-row injection that did
 not come through a splice point. A docstring cannot keep a future route from appending a force
-after the step; a raise at the operator site can (architect ruling, FORCE-ORDER-B Q2).
+after the step; a raise at the operator site can.
 """
 from devito import Inc
 

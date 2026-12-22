@@ -19,10 +19,9 @@
 """3-D Maxwell: pde_type='no_bc' refuses a conductivity; 'lossy' accepts uniform (scalar) materials.
 
 1. 'no_bc' is the loss-free Yee update and never reads sigma. Until 2026-10-12 a model with sigma != 0 ran
-   silently as if sigma were 0. It now raises ValueError for ANY non-zero sigma (exact test, no tolerance:
-   architect ruling, 2026-10-12). With sigma = 0 nothing changes (bitwise against the base, see the package
+   silently as if sigma were 0. It now raises ValueError for ANY non-zero sigma (exact test, no tolerance). With sigma = 0 nothing changes (bitwise against the base, see the package
    evidence; here: the three spellings of "zero" give the same trace bit for bit).
-2. 'lossy' with a uniform (scalar) material raised IndexError (reviewer, O165-A): the stagger averages index
+2. 'lossy' with a uniform (scalar) material raised IndexError: the stagger averages index
    along each axis, and a scalar has none. A scalar material must now give exactly the trace of the same
    material written out as a full array.
 Small 3-D case (16^3 nodes, 40 steps, float64): seconds on one CPU core.
@@ -59,7 +58,7 @@ def _trace(pde, eps, mu, sig, pml=None):
 
 
 #: the single non-zero cell of each array case: an interior cell, a cell on a face, and a corner of the model.
-#: The face and corner cases catch a check that looks only at the interior (reviewer M1, strike S2).
+#: The face and corner cases catch a check that looks only at the interior.
 _ONE_CELL = {"one_cell": (3, 4, 5), "face_cell": (0, 4, 5), "corner_cell": (N - 1, N - 1, N - 1)}
 
 

@@ -92,7 +92,7 @@ from the shared module devito_utils.
 
 Notes for maintainers
 ---------------------
-Sharing MaterialGrid and the sponge with Maxwell is a user decision of 2026-07-15.
+The telegrapher and Maxwell solvers share MaterialGrid and the absorbing sponge.
 Architecture standard of 2026-07-13 (the same layering as the maxwell, acoustic and elastic
 engines). Layering rule: this file imports only containers, devito_utils, mpi_init and
 common/forward_utils.py (for the shared EM material and sponge), and NEVER an executor
@@ -206,7 +206,7 @@ def injection_scaling(dt, mu, eps, sigma):
 
     Notes for maintainers
     ---------------------
-    History: changed from dt^2/A to dt^2/P on 2026-10-07 (O141).
+    History: changed from dt^2/A to dt^2/P on 2026-10-07.
     """
     return dt ** 2 / (mu * eps + mu * sigma * dt)
 
@@ -309,9 +309,9 @@ def build_telegrapher_workspace(dFD, grid, materials, sim_dtype, sponge=True):
     ---------------------
     Extracted verbatim from telegrapher_equation_devito_damp_BC on 2026-07-30, so that the
     forward solver and the boundary-band saver share one copy.
-    Boundary-route rule (O138, user ruling): sources must lie outside the reconstruction band;
+    Boundary-route rule: sources must lie outside the reconstruction band;
     the refusal lives with the time-domain Jacobian.
-    Source scaling dt^2/(mu*eps) -> dt^2/P on 2026-10-07 (O141). Before it, a source in a
+    Source scaling dt^2/(mu*eps) -> dt^2/P on 2026-10-07. Before it, a source in a
     conductive cell was too strong by the factor 1 + sigma*dt/eps; the excess sigma*dt/eps was
     about 0.2 % at typical GPR parameters, but it depends on them.
     """

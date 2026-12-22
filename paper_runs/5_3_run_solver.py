@@ -181,7 +181,7 @@ if get_mpi_rank() == 0:
         "op_time_s": op_time,
         "devito_global": glob,
         "devito_sections": sections,
-        # O125: the decomposition the distributor ACTUALLY chose, read back from devito
+        # the decomposition the distributor ACTUALLY chose, read back from devito
         "mpi_topology": _topology,
         "devito_topology_setting": str(_devito_topology_setting),
         "fingerprint": _fp,

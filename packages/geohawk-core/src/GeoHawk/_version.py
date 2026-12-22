@@ -16,48 +16,24 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""Which release of GeoHawk this is: one version number shared by every GeoHawk package.
+"""All GeoHawk distributions share the same version number.
 
-Why this file exists (toolbox plan, package P3-b; spec dev_planning/specs/GEOHAWK_TOOLBOX_P3_SPLIT.md).
-GeoHawk is installed as several separate packages ("distributions"): ``geohawk-core`` with the shared
-machinery (containers, wavelets, the common propagation tools), one package per wave-equation engine
-(acoustic, elastic, Maxwell for ground-penetrating radar, ...), their inversion packages, and so on. The
-user ruled (2026-10-25) that all of them are released together with ONE version number ("lockstep"):
-``geohawk-maxwell 0.3.0`` only works with ``geohawk-core 0.3.0``, never with another release, so the
-combination you install is always one that was tested together.
-
-Where the number comes from. Inside the development repository the single source of the number is the
-one-line text file ``dev_planning/VERSION`` (for example ``0.3.0``). That folder is never shipped, so an
-installed package cannot read it; the number is therefore also written here, as the plain text
-``__version__``, so that ``import GeoHawk._version`` works in any installation. The two copies are
-compared by a test of the development repository (the "lockstep gate", spec section 4 G2), which also
-checks that the version written in every package description (``pyproject.toml``) is the same number and
-that every package asks for its GeoHawk neighbours at exactly that number (``geohawk-core==0.3.0``).
-When a new release is made, ``dev_planning/VERSION`` and ``__version__`` are changed together; the gate is
-red until both agree.
+Install the core and the wave-equation packages from the same release.
+An installed package exposes its version without requiring a development checkout.
 
 Usage::
 
     from GeoHawk._version import __version__
-    print(__version__)                    # '0.3.0'
-
-This module is deliberately NOT imported by ``GeoHawk/__init__.py``: that file must stay empty, because
-``GeoHawk`` is a folder shared by all the packages (a "namespace package"), and no single package may put
-code into it.
-
-Standard library only, so that it can be read in any environment, including one without the numerical
-libraries installed.
+    print(__version__)                    # '0.3.1'
 """
+
 import re
 from pathlib import Path
 
-#: The release number of this copy of GeoHawk, "major.minor.patch". User ruling 2026-10-26 13:55: 0.3.0 is
-#: the first release of the split into separate packages (it replaces the earlier rulings 0.2.0 and 1.0.0);
-#: the single package before the split was 0.1.0.
-__version__ = "0.3.0"
+#: Release number shared by all distributions.
+__version__ = "0.3.1"
 
-#: Where the single source of the version lives inside the development repository (hub ruling
-#: 2026-10-25, spec section 0). Relative to the repository folder.
+#: Path relative to the root of a development checkout.
 VERSION_FILE = "dev_planning/VERSION"
 
 # What the VERSION file must contain, byte for byte: three whole numbers "major.minor.patch" without
@@ -78,7 +54,7 @@ def version_of_tree(repo):
     Returns
     -------
     str
-        The number without its line end, e.g. ``'0.3.0'``.
+        The number without its line end, e.g. ``'0.3.1'``.
 
     Raises
     ------

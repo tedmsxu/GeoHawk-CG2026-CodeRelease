@@ -24,7 +24,7 @@ stable for any sigma. Notes for maintainers: an older version of this note said 
 migration runs "nt//2 steps", takes "the LAST snapshot", and uses "a private setup builder
 duplicating the CPML stencil"; the code now takes the frames the caller requests (the image
 is the frame at step nt, see poststack_rtm) and builds its operator with
-build_maxwell_cpml_workspace (open question to the architect, docs package of 2026-10-12).
+build_maxwell_cpml_workspace.
 """
 
 import numpy as np
@@ -282,7 +282,7 @@ class MaxwellPoststackRTMMixin:
         Notes for maintainers
         ---------------------
         * Re-injection footprint: the library's projection footprint since O107.
-        * cpml_variant added 2026-09-28 for the glacier migration on type3 (user order); quote
+        * cpml_variant added 2026-09-28 for the glacier migration on type3; quote
           the generation with any timing or memory reading. An unknown name raises in the first
           statement of build_maxwell_cpml_workspace, before anything is built.
         * The older note here called type3 "not a registered pde_type"; it is registered now
@@ -304,10 +304,9 @@ class MaxwellPoststackRTMMixin:
                              "slice_extractions= (the image = the frame at step nt; request it "
                              "as an extraction entry with nt in time_snapshot_indexes).")
         dFD = dict(self._dFD)
-        # O107: the data entry's footprint (or gaussian_sigma alias) takes the library's one
+        # the data entry's footprint (or gaussian_sigma alias) takes the library's one
         # mapping -- the projection footprint, default 'kaiser'. Until O107 this verb hand-wrote
-        # a node-sampled, renormalised Gaussian here; that definition is gone, not kept as a mode
-        # (architect ruling, 2026-10-04).
+        # a node-sampled, renormalised Gaussian here; that definition is gone, not kept as a mode.
         _apply_source_geometry(dFD, data, engine='maxwell poststack_rtm', geometries=('point',))
         d = self._padded_acq(data)
         t0 = time.time()

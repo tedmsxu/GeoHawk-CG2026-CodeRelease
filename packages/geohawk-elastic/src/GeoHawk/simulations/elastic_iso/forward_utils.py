@@ -178,14 +178,14 @@ class MaterialGrid:
 
     Notes for maintainers
     ---------------------
-    vp / vs / rho as the stored parameterisation is a user decision.
+    Store the material parameters as vp, vs and rho.
     """
     vp: np.ndarray                      # P velocity (m/s), shape (nx, ny, nz)
     vs: np.ndarray                      # S velocity (m/s), same shape
     rho: np.ndarray                     # density (kg/m^3), same shape
     spacing: Tuple[float, float, float] = (1.0, 1.0, 1.0)
     origin: Tuple[float, float, float] = field(default=(0.0, 0.0, 0.0))
-    #: The engine folder that marches this material (ENGINE-SPLIT elastic, user ruling 2026-10-16): the engine
+    #: The engine folder that marches this material: the engine
     #: class checks it, so an isotropic rock cannot reach the VTI engine class by mistake, nor the reverse.
     #: A class constant, not a dataclass field (no type annotation): it is not stored in the .npz file.
     ENGINE_PACKAGE = 'elastic_iso'
@@ -254,7 +254,7 @@ class MaterialGrid:
         2026-08-11 and is isotropic; a labelled isotropic file is read the same way. A VTI or a TTI file
         (labels 'elastic_vti', 'elastic_tti': five or 21 stiffnesses, not vp / vs) is refused with a
         ValueError that says which kind the file is and which function reads it -- the same text as
-        load_elastic_isotropic_material (user ruling 2026-10-24; before, this failed with a bare
+        load_elastic_isotropic_material (previously this raised a bare
         KeyError('vp')). Every file this method read before is still read: a file with another label
         that does hold vp, vs and rho loads as before (load_elastic_isotropic_material refuses it)."""
         if not Path(filename).exists():
@@ -361,7 +361,7 @@ def _wrong_material_label(filename, kind, loader, accepted, labelled=True):
 
     `labelled` says whether the file itself carries the ``material_model`` key. Only a file WITHOUT the key
     is told the rule that made it isotropic (no key = written before 2026-08-11 = isotropic); a file that
-    names its material is quoted as it is, without that rule (a reviewer found the rule printed for labelled
+    names its material is quoted as it is, without that rule (the rule used to be printed for labelled
     files too, which reads as if the label had been ignored)."""
     if labelled:
         head = f"{filename} holds material_model={kind!r}, but {loader}() reads only {accepted!r} files."
@@ -384,7 +384,7 @@ def load_elastic_isotropic_material(filename: str):
     ('elastic_vti': five stiffnesses and rho) is read by ``load_elastic_vti_material`` in
     simulations/elastic_vti/forward_utils.py, a tilted 'elastic_tti' file by MaterialGridTTI.load.
 
-    Why each package reads only its own kind (ELASTIC-LOADER-SPLIT, user ruling 2026-10-24): the
+    Why each package reads only its own kind: the
     VTI package is built ON TOP of this one (it reuses these update equations), so this package
     must never import it -- otherwise an isotropic-only release would carry a reference to a
     package it does not ship. And nothing in this package could use a VTI material anyway:
@@ -616,7 +616,6 @@ def seed_elastic_plane_wave(ws, grid, spec, sim_dtype):
 
     Notes for maintainers
     ---------------------
-    Mathematics: the G4.1 handoff derivation of the VTI work (outside this repository).
     """
     F = ws['fields']
     labels = ws['labels']
@@ -942,8 +941,7 @@ def _ACTIVE_FOR_LATTICE(grid):
     Notes for maintainers
     ---------------------
     Here since O71 (it used to sit in the propagator module; the helper below needs it, a
-    propagator may not be imported by this module, and two copies of a definition drift -- hub
-    ruling 2026-09-15).
+    propagator may not be imported by this module, and two copies of a definition drift).
     """
     return tuple(i for i, n in enumerate(grid.shape) if int(n) > 1)
 
@@ -978,8 +976,8 @@ def refuse_off_lattice_for_differentiation(grid, sources, receivers):
 
     Notes for maintainers
     ---------------------
-    (O71, architect ruling (b), 2026-09-14). Physics-layer helper. WHO CALLS IT, and who refuses by other means: the streaming Born
-    forward calls this function; the elastic / VTI frequency-domain Jacobian builders (O70) and the explicit
+    Physics-layer helper. WHO CALLS IT, and who refuses by other means: the streaming Born
+    forward calls this function; the elastic / VTI frequency-domain Jacobian builders and the explicit
     time-domain instruments (the isotropic and the VTI time-domain Jacobians, receiver side) call
     :func:`check_on_component_lattice` directly with the same text (on 41d00f5: both builders go
     through the rho endpoint sampler in the frequency Jacobian of this folder, whose ``_locate`` calls
@@ -988,7 +986,7 @@ def refuse_off_lattice_for_differentiation(grid, sources, receivers):
     The streaming gradient (since O77) calls this function with
     ``receivers=None`` and checks its receivers with :func:`check_on_component_lattice` against
     ``data_component`` -- the component it injects on -- because it never reads the keys of
-    ``receivers.waveforms``, which need not name that component (architect ruling C, spec v1.94).
+    ``receivers.waveforms``, which need not name that component.
     "The differentiating paths refuse" is still a list, not a blanket.
 
     WHAT IS CHECKED (``FIELD_STAGGER``): force sources 'fx'/'fy'/'fz' against the velocity they
@@ -996,7 +994,7 @@ def refuse_off_lattice_for_differentiation(grid, sources, receivers):
     sources ('p', 'Mij') -- a stress glut carries a bare ``dt`` and no material factor, so its
     placement does not enter the derivative (see the equation-order note of the streaming Born forward).
 
-    SCOPE OF "MOMENT SOURCES ARE NOT CHECKED" (architect, 2026-09-15). It says ONE thing: the
+    SCOPE OF "MOMENT SOURCES ARE NOT CHECKED". It says ONE thing: the
     stress-glut injection ``tau += dt*M/dV`` carries no material factor, so lattice placement
     does not enter the derivative through the injection scaling. It does NOT say the moment
     source is a solved problem: the moment source's SOURCE-CELL term -- the stiffness columns'
@@ -1018,7 +1016,7 @@ def refuse_off_lattice_for_differentiation(grid, sources, receivers):
     its docstring, and the paths that differentiate refuse the one they cannot honour, naming
     the nearest lattice point so the fix is one edit of the acquisition. A first draft refused in
     ``run_forward``; a counting pass on ONE small file found 3 of 5 tests off the lattice, which
-    is the cost of refusing where nothing is wrong, and the architect ruled it out.
+    is the cost of refusing where nothing is wrong.
     """
     spacing = tuple(float(v) for v in grid.spacing)
     active = _ACTIVE_FOR_LATTICE(grid)          # the one shared definition of 'active axes'
@@ -1179,7 +1177,7 @@ def build_elastic_cpml_workspace(dFD, grid, materials, sim_dtype):
     # not exactly 1 in floating point). The isotropic rock itself still uses vp, so its
     # profile and results are unchanged.
     # Sized from the fastest wave INSIDE THE ABSORBING LAYER, not in the whole model
-    # (CPML_LAYER_VELOCITY, user ruling 2026-10-19; see common.forward_utils.layer_max): the
+    # (CPML_LAYER_VELOCITY; see common.forward_utils.layer_max): the
     # layer is a copy of the model's outer ring and the damping acts only there, so a fast
     # target deep inside the model must leave it -- and every damping coefficient -- unchanged.
     # Computed on the GLOBAL numpy array (the same on every MPI rank). The time-step limit

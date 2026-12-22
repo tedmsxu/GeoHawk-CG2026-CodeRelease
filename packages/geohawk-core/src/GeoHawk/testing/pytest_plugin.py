@@ -18,7 +18,7 @@
 
 """GeoHawk's pytest plugin: the session setup every GeoHawk test session needs, in one installed module.
 
-WHY A PLUGIN (toolbox plan section 7, addendum A(ii) and the architect's rehearsal-1 rulings, P2-prep-4). This
+WHY A PLUGIN. This
 code was tests/conftest.py and tests/GeoHawk/simulations/conftest.py. A conftest.py only acts on the tests
 below its own folder, and once GeoHawk is split into distributions each one ships its tests in its own
 folder (packages/<dist>/tests/...), below neither of those two files. So the logic moved here, into
@@ -288,7 +288,7 @@ def pytest_configure(config):
     This can only happen if something imported devito before this file was imported -- a plugin, a
     `-p` module, or a conftest above this one. That is precisely the failure this file exists to
     prevent, and it is invisible in the results: the run is simply slow and correct."""
-    # The three-active-axes marker (GeoHawk/testing/three_d_guard.py). Since 2026-10-02 (user ruling, O100)
+    # The three-active-axes marker (GeoHawk/testing/three_d_guard.py). Since 2026-10-02
     # it is a LABEL only: it selects the checks that advance a wavefield along three axes
     # (`-m three_active_axes`) and nothing skips, refuses or records them. The run-time guard
     # that refused such marches on this workstation (O66, 2026-09-04 .. 2026-10-02) is gone.
@@ -402,7 +402,7 @@ def pytest_report_header(config):
 
 @pytest.fixture(scope="session", autouse=True)
 def _card_identity(request):
-    """Verify IN-PROCESS which card this session actually got (O31, user order 2026-09-03).
+    """Verify IN-PROCESS which card this session actually got.
 
     A session fixture, not a test, and that is the point: the dual-card runner launches TWO
     pytest sessions, so this verifies BOTH cards, while a single test would run in whichever half
@@ -414,8 +414,7 @@ def _card_identity(request):
 
     THE LINE IS WRITTEN TO A FILE, NOT ONLY PRINTED. pytest-xdist swallows worker stdout --
     measured: the print appears twice under -n 0 and ZERO times under -n 2, and the runner uses
-    -n 6. The user's order is that the line be printed and quoted in the report, so printing
-    alone would have produced no evidence in exactly the runs this exists for.
+    -n 6. Writing the line to a file keeps the backend identity available to the runner.
     """
     # Public products deliberately have no mother SIM inventory. An explicit/actual OpenACC session
     # still owes the same O31 identity evidence (ARCH LIVE 2026-10-25 J2); this does not classify items.
@@ -430,8 +429,7 @@ def _card_identity(request):
         # cannot turn an explicit GPU request into a CPU success with an unrelated CUDA context.
         # An explicit `if ... raise`, never `assert`: this module is imported by the shipped conftest and
         # registered by hand, so pytest does not rewrite it, and `python -O` deletes every assert in it.
-        # The refusal must hold in an optimised interpreter too (reviewer J8a97 canonical -O red, 2026-10-25;
-        # tests/GeoHawk/test_card_identity_optimized.py).
+        # Enforce the hardware check under both normal and optimised Python.
         actual = _actual_backend()
         if _BACKEND == 'openacc' and actual not in (None, 'openacc'):
             raise AssertionError(f'GPU was requested but the actual Devito backend is {actual!r}')
@@ -448,8 +446,8 @@ def _card_identity(request):
         line = f"[card identity @ {when}] {msg}"
         path = _devito_env.write_card_identity(line)
         print(f"\n{line}" + (f"  (also written to {path})" if path else ""), flush=True)
-        # Same reason as above: the wrong-card refusal (O31) was an `assert ok, msg` that `python -O` erased
-        # (inherited from before J8a97, listed separately by the reviewer). AssertionError keeps the exact
+        # Same reason as above: the wrong-card refusal was an `assert ok, msg` that `python -O` erased
+        # in older versions. AssertionError keeps the exact
         # exception type and message a normal-Python session has always reported.
         if not ok:
             raise AssertionError(msg)

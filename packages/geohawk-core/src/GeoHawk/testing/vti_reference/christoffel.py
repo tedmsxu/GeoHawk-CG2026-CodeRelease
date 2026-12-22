@@ -343,7 +343,7 @@ def stability_residuals(m):
       ``convention_*``  the stronger  c11 > 2 c66  (equivalently c12 > 0, i.e. lambda > 0 in the
                         isotropic limit). NOT required by positive definiteness -- auxetic solids
                         are stable -- but it is what the existing isotropic GeoHawk MaterialGrid
-                        enforces via vp^2 >= 2 vs^2, and the user chose the strict reading, so
+                        enforces via vp^2 >= 2 vs^2, so
                         VTI matches it. Kept separate so it can be relaxed without touching PD.
     """
     c11, c13, c33 = (np.asarray(m[k], np.float64) for k in ("c11", "c13", "c33"))

@@ -68,7 +68,7 @@ TG_C = 1.0 / np.sqrt(3.2 * EPS0 * MU0)
 TG_DT = 0.4 * TG_DX / (TG_C * np.sqrt(3))
 TG_F0 = TG_C / (16 * TG_DX)
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate
@@ -301,7 +301,7 @@ def _offline_reference_for(case, tmp_path, freqs, offset=1):
                      for f in freqs])
 
 
-# O66: only these parameter cases advance a three-dimensional wavefield (refused by the guard in O66 run 3); the rest stay local.
+# only these parameter cases advance a three-dimensional wavefield (refused by the guard in O66 run 3); the rest stay local.
 @pytest.mark.parametrize("engine", conformance_params([pytest.param(e, marks=_cluster_only) if e in {'maxwell_3d', 'elastic'} else e
                                                        for e in sorted(ENGINES)], ENGINE_OF))
 def test_matches_an_offline_transform(engine, tmp_path):
@@ -324,7 +324,7 @@ def test_matches_an_offline_transform(engine, tmp_path):
     assert err < 1e-11, f"on-the-fly DFT differs from the offline transform: {err:.2e}"
 
 
-# O66: only these parameter cases advance a three-dimensional wavefield (refused by the guard in O66 run 3); the rest stay local.
+# only these parameter cases advance a three-dimensional wavefield (refused by the guard in O66 run 3); the rest stay local.
 @pytest.mark.parametrize("engine", conformance_params([pytest.param(e, marks=_cluster_only) if e in {'maxwell_3d', 'elastic'} else e
                                                        for e in sorted(ENGINES)], ENGINE_OF))
 def test_the_gate_detects_a_one_sample_registration_error(engine, tmp_path):
@@ -346,7 +346,7 @@ def test_the_gate_detects_a_one_sample_registration_error(engine, tmp_path):
                         f"{err:.2e} -- the main gate cannot be trusted to catch it")
 
 
-# O66: only these parameter cases advance a three-dimensional wavefield (refused by the guard in O66 run 3); the rest stay local.
+# only these parameter cases advance a three-dimensional wavefield (refused by the guard in O66 run 3); the rest stay local.
 @pytest.mark.parametrize("engine", conformance_params([pytest.param(e, marks=_cluster_only) if e in {'maxwell_3d', 'elastic'} else e
                                                        for e in sorted(PHASE_PROBE)], ENGINE_OF))
 def test_amplitude_and_phase_are_physical(engine):

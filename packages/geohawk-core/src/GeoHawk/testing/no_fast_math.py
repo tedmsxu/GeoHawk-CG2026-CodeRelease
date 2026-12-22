@@ -16,18 +16,18 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""Compile a test's Devito operators WITHOUT -ffast-math (user ruling 2026-10-12, gate4 of the 3-D sync file).
+"""Compile a test's Devito operators WITHOUT -ffast-math.
 
 WHY. -ffast-math lets the C compiler re-associate floating-point sums and products. The 3-D Born / gradient
 transpose pair is an exact identity only up to the order of its round-off, and with re-association that round-off
-reached 1e-13 on the eps column (reviewer, O165-A round 1: <= 3.6e-15 on both trees with fast-math off).
+reached 1e-13 on the eps column (<= 3.6e-15 on both trees with fast-math off).
 
 HOW, and why not the configuration or an environment variable. Devito does not compile with
 ``configuration['compiler']``: every Operator builds a fresh copy (``Compiler.__new_with__``) that re-adds the
 default flags. So the flags are stripped in the constructor every copy goes through.
 
 WHY A FRESH DIRECTORY PER SCOPE, AND WHY THE READ-BACK IS ON THE LOADED OBJECTS (O165-A review round 2, reproduced
-by the reviewer). Devito names a compiled object by its code alone (``<jit dir>/<soname>``), while codepy's cache
+in a separate run). Devito names a compiled object by its code alone (``<jit dir>/<soname>``), while codepy's cache
 key also holds the command line. Two flag sets sharing one directory therefore overwrite ONE .so file, and a later
 cache hit for the clean flags loads whatever the last writer left: with r3's fixed 'no-fast-math' directory a
 clean run read 5.4e-14 / 9.5e-14 (fast-math numbers) while every recorded flag set was clean. Hence:

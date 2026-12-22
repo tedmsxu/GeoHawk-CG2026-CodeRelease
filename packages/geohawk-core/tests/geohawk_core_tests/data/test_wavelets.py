@@ -153,7 +153,7 @@ def test_dtype_support():
     w_rot, t_rot = create_rotated_wavelet(10, 50, 0.001, 0, dtype=dtype)
     assert w_rot.dtype == dtype
 
-# --- Band-pass zero-mean bursts (O97, user order 2026-10-02) -----------------------------
+# --- Band-pass zero-mean bursts -----------------------------
 # The two bursts model a transducer pulse: band-pass, no static push. Each gate below is
 # paired with a strike that turned it red (evidence package O97, STRIKES table); the
 # thresholds sit orders of magnitude away from those red readings.
@@ -197,7 +197,7 @@ def test_tone_burst_shape_dtype_and_unit_peak(dtype):
 
 
 def test_tone_burst_default_is_float64_three_cycles():
-    # Defaults are user decisions (2026-10-02): three cycles, float64.
+    # Defaults: three cycles, float64.
     w = create_blackman_harris_tone_burst(_FC, _DT, _NS)
     assert w.dtype == np.float64
     # Compare with the explicit setting rather than counting non-zero samples: the burst's
@@ -234,7 +234,7 @@ def test_tone_burst_matches_an_independent_blackman_harris_window():
 
 
 def test_tone_burst_band_at_default_settings():
-    # Pinned readings measured 2026-10-02 (O97) on this envelope; the peak sits on the
+    # Pinned readings measured 2026-10-02 on this envelope; the peak sits on the
     # carrier, and three cycles span about 8.3 - 21.7 MHz at -6 dB.
     peak, lo, hi = _minus6db_band(create_blackman_harris_tone_burst(_FC, _DT, _NS))
     print(f"BH 3 cycles: peak {peak/1e6:.3f} MHz, -6 dB {lo/1e6:.3f} - {hi/1e6:.3f} MHz")

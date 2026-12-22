@@ -340,7 +340,7 @@ def telegrapher_forward_save_band_chunked(dFD, grid, materials, sources, bw, sim
     fill_band_manifest(
         bw,
         components=('E',), seed_levels=2, variant='telegrapher_damp',
-        engine='telegrapher',                           # store identity (O15)
+        engine='telegrapher',                           # store identity
         fd_order=int(dFD['FD_space_order']),
         band_width=band_width, band_points=n_band,
         strip_extension=int(getattr(bw, 'strip_extension', 0)),   # O19 (0 for a shell)
@@ -462,7 +462,7 @@ def checkpoint_source_wavefield(dFD, grid, materials, sources, sim_dtype, c=None
         backend=checkpoint_backend, directory=checkpoint_dir,
         decomposition=local_field_decomposition(E, _ashape),
         time_frames=2, time_modulo=3)
-    # O136 P4b: inside a rank_local_memory_storage scope (a Jacobian builder asking for internal
+    # inside a rank_local_memory_storage scope (a Jacobian builder asking for internal
     # storage), record where this rank's block of 'E' sits; the emitted frames are that block.
     # A no-op outside a scope; the public verb refuses MPI frames before reaching here.
     record_rank_local_boxes({'E': E}, ['E'])

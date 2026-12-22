@@ -22,8 +22,7 @@ Before ENGINE-SPLIT elastic (2026-10) one engine class, ``ElasticDevito``, march
 (``MaterialGrid``: vp, vs, rho) and a VTI rock (``MaterialGridVTI``: five stiffnesses and rho), and one Born
 routine and one gradient routine took either family's perturbations. Since the split each family has its
 own engine class (``elastic_iso.forward.ElasticDevito``, ``elastic_vti.forward.ElasticVTIDevito``) and its
-own Born and gradient entries, and each one REFUSES the other family's material by name (user ruling
-2026-10-16).
+own Born and gradient entries, and each one REFUSES the other family's material by name.
 
 Many tests build one fixture for both families (a parameter 'elastic' / 'vti', or an isotropic reference
 next to a VTI run). These helpers pick the class or the entry from the material itself -- its
@@ -31,7 +30,7 @@ next to a VTI run). These helpers pick the class or the entry from the material 
 They add nothing else: the arguments go through unchanged. Library code never uses them; a user picks the
 engine class of the material they built.
 """
-# WHERE THIS FILE LIVES (architect record R0_PLACEMENT section 37 (4), 2026-10-28; package CORE-TESTS-M0). It is used by
+# This module is used by
 # cross-engine test files that ship with geohawk-core (test_dimensional_scaling.py, test_injection_node_sampling_o154.py,
 # test_jacobian_boundary_route_source_band_o138.py, test_force_order_b.py) as well as by the VTI tests. Until 2026-10-28 it
 # belonged to geohawk-elastic-vti-inversion, so in an installation with the isotropic elastic engine but without VTI the

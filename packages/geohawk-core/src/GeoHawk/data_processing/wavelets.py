@@ -693,7 +693,7 @@ def create_gaussian_derivative_wavelet(
 
 
 # --------------------------------------------------------------------------------------
-# Band-pass, zero-mean bursts for transducer-like sources (ultrasound, user order 2026-10-02)
+# Band-pass, zero-mean bursts for transducer-like sources (ultrasound)
 # --------------------------------------------------------------------------------------
 # In short, for a first reading: a "tone burst" is a few cycles of a sine wave under a smooth
 # bell. It has a chosen band of frequencies and no static push. The measurements below
@@ -720,11 +720,10 @@ def create_gaussian_derivative_wavelet(
 # [0, 2 k0] also cancels to rounding (8e-17), but the envelope's tail BEYOND that window has no
 # partner, so the net sum is set by that tail: measured 1.2e-12 .. 1.5e-12 of sum |w|
 # at onset_sigmas = 7. The 1e-10 edge guard below checks only the first and last sample, so
-# it does not bound this sum; what does is onset_sigmas. Measured (reviewer, 2026-10-02): at
+# it does not bound this sum; what does is onset_sigmas. Measured: at
 # onset_sigmas = 7 at most 1.6e-12 of sum |w| over B = 0.3-1.5 and 4-200 samples per period;
-# an onset_sigmas the guard still accepts can reach ~7e-12 (6.8); the DEFAULT 8 (user
-# decision 2026-10-02) gives 8e-16, i.e. rounding. Cutting the tail off instead would trade
-# it for a 2e-11 step, which is worse (hub ruling, 2026-10-02).
+# an onset_sigmas the guard still accepts can reach ~7e-12 (6.8); the default of 8 gives 8e-16, i.e. rounding. Cutting the tail off instead would trade
+# it for a 2e-11 step, which is worse.
 #
 # What these bursts do NOT do better than a Ricker (measured 2026-10-02 at 15 MHz,
 # amplitude spectrum relative to its peak): an odd burst has one vanishing moment, so its
@@ -738,11 +737,9 @@ def create_gaussian_derivative_wavelet(
 # not a deeper cut at the lowest frequencies. Where the very-low-frequency wake matters (a
 # long 2-D record, a frequency-domain method) see create_gaussian_derivative_wavelet.
 #
-# Record (moved here from the two docstrings, facts unchanged): default n_cycles = 3 and
-# default fractional_bandwidth = 0.8 are user decisions of 2026-10-02, as is
-# onset_sigmas = 8 (above). The 9.0001 - 21.0000 MHz band reading quoted in
-# create_gaussian_modulated_sine is the reviewer's (2026-10-02), and its onset_sigmas numbers
-# (8e-16 at 8; 2.3e-11 and ~1.5e-12 at 7) come from the reviewer's sweep.
+# Default parameters are n_cycles = 3, fractional_bandwidth = 0.8 and onset_sigmas = 8.
+# The sweep for create_gaussian_modulated_sine measured the 9.0001 to 21.0000 MHz
+# band and residuals of 8e-16 at 8 and 2.3e-11 and ~1.5e-12 at 7.
 
 
 def _check_burst_inputs(center_frequency, time_step, num_samples, width_name, width_value):

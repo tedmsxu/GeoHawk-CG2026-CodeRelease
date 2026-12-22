@@ -27,8 +27,7 @@ so until this change the ONLY way to migrate on type3 was the private propagator
 public verb now takes an explicit ``cpml_variant`` override; ``None`` keeps the pde_type's own
 generation, so every existing caller is unchanged.
 
-What these checks do NOT do: march.  Three active axes belong on the cluster (user order
-2026-09-04), and the wiring can be read without a time loop: the builder is replaced, on the
+These checks verify the wiring without a time loop. The builder is replaced, on the
 test side, by a stand-in that records what it was asked for and then refuses to continue.  The
 bitwise gate for the migrated IMAGE (type3 vs type2, glacier conditions) is a separate,
 cluster-marked file.

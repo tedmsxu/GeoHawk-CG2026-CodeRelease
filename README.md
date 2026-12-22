@@ -11,9 +11,9 @@ This repository is the code release of the paper
 > Post-Stack Reverse-Time Migration for Ground-Penetrating Radar Based on the Devito DSL.*
 > Computers & Geosciences (submitted).
 
-It contains GeoHawk version 0.3.0, its test suite and tutorials, and the scripts and notebooks that
-reproduce the figures and tables of the paper. This version is archived on Zenodo:
-DOI [10.5281/zenodo.24688803](https://doi.org/10.5281/zenodo.24688803).
+It contains GeoHawk version 0.3.1, its test suite and tutorials, and the scripts and notebooks that
+reproduce the figures and tables of the paper. The numerical solvers used in the study are identical to those in this release.
+The [Zenodo record](https://doi.org/10.5281/zenodo.24688802) lists all archived versions.
 
 The synthetic GPR dataset used in Section 6 is archived separately on Zenodo:
 DOI [10.5281/zenodo.24534734](https://doi.org/10.5281/zenodo.24534734).
@@ -58,7 +58,7 @@ Install the five parts together, with one `pip install` command as above: they d
 and pip then takes those dependencies from this folder.
 
 This release is validated with Devito 4.8.21 and pins that version (`devito==4.8.21`). Devito 4.8.22
-changed how staggered sources are injected; GeoHawk 0.3.0 has not been adapted to that change.
+changed how staggered sources are injected; GeoHawk 0.3.1 has not been adapted to that change.
 
 The scripts in `paper_runs/` need a few more packages:
 
@@ -130,9 +130,7 @@ DOI [10.5281/zenodo.24534734](https://doi.org/10.5281/zenodo.24534734). See
 
 ## Citation
 
-If you use GeoHawk, please cite the paper above. To cite the software itself, cite this version
-(GeoHawk 0.3.0, DOI [10.5281/zenodo.24688803](https://doi.org/10.5281/zenodo.24688803)); citation
-metadata is in [`CITATION.cff`](CITATION.cff).
+Please cite the article and GeoHawk v0.3.1. See [`CITATION.cff`](CITATION.cff) for the citation metadata.
 
 ## Acknowledgements
 

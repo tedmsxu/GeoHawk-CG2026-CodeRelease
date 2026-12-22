@@ -39,7 +39,7 @@ TB = pytest.importorskip("GeoHawk.simulations.telegrapher.benchmark")   # Telegr
 EXACT = 1e-12          # transverse mirrors, interior-only: measured 0.0
 
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): every check in this
+# Every check in this
 # file advances a three-dimensional wavefield -- 2 of 2 refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707) --
 # so the whole FILE carries the cluster mark; the mark and the guard share one predicate (GeoHawk/testing/three_d_guard.py).
 from GeoHawk.testing.three_d_guard import cluster_only_marker  # noqa: E402

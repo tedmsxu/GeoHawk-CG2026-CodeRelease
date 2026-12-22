@@ -39,7 +39,7 @@ VP, VS, RHO = 3000.0, 1500.0, 2200.0
 DT = 0.3 * DX / (VP * np.sqrt(3))
 F0, T0 = 10.0, 0.12
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate

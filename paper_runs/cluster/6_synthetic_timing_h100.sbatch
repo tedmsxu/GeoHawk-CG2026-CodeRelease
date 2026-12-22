@@ -1,6 +1,6 @@
 #!/bin/bash
-# Timing of the Section 6 migration on an EXCLUSIVE H100 node (user ruling 2026-10-29: the manuscript
-# quotes the migration OPERATOR time). The selected configuration (order 22, Gaussian 0.25 m, taper 0.3) is run
+# Time the Section 6 migration operator on a dedicated H100 node.
+# The selected configuration (order 22, Gaussian 0.25 m, taper 0.3) is run
 # twice back to back in this job, as two processes sharing one fresh Devito compile cache: run1 compiles (cold
 # cache), run2 reuses the compiled operator (warm cache). Each prints a TIMING line (6_synthetic_timing.py).
 #   sbatch -p gpu-h100 --exclusive --gres=gpu:1 cluster/6_synthetic_timing_h100.sbatch      (from paper_runs/)

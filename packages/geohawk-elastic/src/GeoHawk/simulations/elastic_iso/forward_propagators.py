@@ -171,7 +171,7 @@ def elastic_equations_devito_CPML(dFD, grid, materials, sources, receivers,
     _dft_eqs, _dft_handles = build_dft_accumulators(frequency_wavefield_params, dict(F),
                                                     devito_grid, grid, sim_dtype)
     dFD['_dft_active'] = bool(_dft_eqs)   # the tail of run_and_stream must finish the march
-    # ONE INJECTION ORDER FOR A BODY FORCE (FORCE-ORDER-B, user ruling 2026-10-15): the force
+    # ONE INJECTION ORDER FOR A BODY FORCE: the force
     # enters the velocity BETWEEN the velocity and the stress update of the same step, so the
     # stresses feel it in that same step. See GeoHawk.simulations.force_splice.
     _terms = order_step(eqs, ws.get('eqs_velocity_end'), src_terms[:_n_force],
@@ -381,7 +381,7 @@ def elastic_forward_save_band_chunked(eqs, ws, grid, sources, dFD, bw, sim_dtype
                                                 # (the retired engine-tour example); acoustic/telegrapher/maxwell all
                                                 # pinned theirs.
         seed_levels=1,                          # velocity-stress leapfrog: one frame/component
-        engine='elastic',                       # store identity (O15)
+        engine='elastic',                       # store identity
         fd_order=int(dFD.get('FD_space_order', 4)),
         band_width=band_width, band_points=n_band,
         dtype=np.dtype(sim_dtype),
@@ -403,8 +403,7 @@ def run_forward(dFD, grid, materials, sources, receivers,
     """Single entry point of the elastic forward executor.
 
     ACQUISITIONS OFF A COMPONENT'S LATTICE ARE ACCEPTED HERE and treated by interpolation over
-    the point's footprint -- a legitimate discretisation of the forward (O71, architect ruling
-    (b), 2026-09-14). The paths that DIFFERENTIATE this forward with respect to the material
+    the point's footprint -- a legitimate discretisation of the forward. The paths that DIFFERENTIATE this forward with respect to the material
     refuse such a placement, because there the per-point material factor of the injection and
     the energy metric cancel only at the same point (``check_on_component_lattice`` for the
     measured reason). Which paths refuse: the streaming Born forward (force sources since O24,
@@ -634,7 +633,7 @@ def checkpoint_source_wavefield(dFD, grid, materials, sources, sim_dtype, c=None
               f"{stats['recompute']} steps (fwd nt={nt}); emitted t={nt}..0 descending; "
               f"{time.time() - t0:.2f} s")
     store.close()
-    # O136: the frames above are this rank's block of F; record where it sits (no-op outside a
+    # the frames above are this rank's block of F; record where it sits (no-op outside a
     # rank-local scope -- and outside one, the verb has already refused frames under MPI).
     record_rank_local_boxes(F, BW_COMPS)
     rec_out = (mpi_gather_receiver_data(rec_acq, receivers_devito, list(ad))

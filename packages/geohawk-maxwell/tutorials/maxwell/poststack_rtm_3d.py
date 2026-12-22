@@ -1049,7 +1049,7 @@ check("image_is_sum_of_single_station_images", lin <= 1e-12,
 # straight below (an angular gain g). At the target all five add up: 1 + sum rho = 3.300. With no
 # angular gain the contrast would be 3.300 / 2.245 = 1.47; with the largest measured gain, 1.346,
 # on the larger ring it would be 3.300 / (2.245 x 1.346) = 1.09. So the contrast expected from the
-# measured rho_i lies in [1.09, 1.47] (correction by the architect, GH_architect, 2026-10-19). The
+# measured rho_i lies in [1.09, 1.47]. The
 # measured denominator sits on the cross line's ring, 43 degrees off the vertical, at 2.547 =
 # 2.054 x 1.24. The threshold 1.235 (registered before the run, not moved) lies inside that interval,
 # so the contrast check is a regression pin on this one configuration, not a proof of focusing. The
@@ -1564,7 +1564,7 @@ np.savez(OUT / "psrtm3d.npz", t=t, background=BG, target=TG, scattered=SC, data_
 #   arms and 0.53 for the cross arms. The r^-3 rule of section 1 predicted 0.50 and, with the dipole
 #   pattern, 0.51. The line arms show that the amplitude actually decays about as r^-2.0
 #   (0.62 = (5.6/7.06)^2.0); the cross arms fit r^-2 times the dipole-pattern loss of about 0.66.
-#   (Correction by the architect, GH_architect, 2026-10-19: the r^-3 shape was refuted by these
+#   (The r^-3 shape was refuted by these
 #   constants; the gate uses the measured rho, so the design is unaffected.) With the measured rho the
 #   predicted focus contrast is C_pred = 1.47, and the contrast threshold was fixed at 1.235 before
 #   the five-trace image was computed. The five-trace image equals the sum of the five single-trace images to 1.6e-15.
@@ -1575,7 +1575,7 @@ np.savez(OUT / "psrtm3d.npz", t=t, background=BG, target=TG, scattered=SC, data_
 #   cross-arm spheres meet in the plane of the survey line, 2.55 times the centre trace's value at
 #   the target: the uniform 2.054 of that ring times an angular gain of 1.24, because the spheres
 #   are brighter there than straight below (section 7). With that, the expected contrast lies
-#   between 1.09 and 1.47 (architect's correction, same date); the threshold
+#   between 1.09 and 1.47; the threshold
 #   1.235, registered before the run and not moved, lies inside this interval, so the check is a
 #   regression pin, and the focusing evidence is twins (i) and (ii). In depth the focus is an even
 #   wavelet centred on the

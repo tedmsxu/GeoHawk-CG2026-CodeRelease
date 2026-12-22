@@ -63,7 +63,7 @@ NT, W = 96, 6
 # zone, and a receiver parked on or outside the shell measures the store, not the method.
 REC_I = [18, 24, 30]
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate
@@ -209,11 +209,11 @@ _BAND_GAP = (
 
 def _mark(engine, verb):
     if engine == 'maxwell':
-        # O66: the Maxwell cases advance a three-dimensional wavefield (all three verbs refused by the guard in O66 run 3),
+        # the Maxwell cases advance a three-dimensional wavefield (all three verbs refused by the guard in O66 run 3),
         # so they are marched on the cluster; the other engines' cases stay local.
         return pytest.param(engine, verb, marks=_cluster_only)
     if verb in ('boundary', 'hybrid') and engine != 'maxwell':
-        # raises= is REQUIRED on a strict xfail (O37, 2026-09-04): without it pytest reports ANY exception --
+        # raises= is REQUIRED on a strict xfail: without it pytest reports ANY exception --
         # a probe's own IndexError/TypeError included -- as the expected defect, so the gate would read green
         # while measuring nothing. Only the registered failure type may satisfy this marker.
         return pytest.param(engine, verb, marks=pytest.mark.xfail(strict=True, raises=TypeError, reason=_BAND_GAP))

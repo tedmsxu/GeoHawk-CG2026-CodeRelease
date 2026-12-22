@@ -197,9 +197,7 @@ class Grid(SpatialGrid):
     station by the same amount gives the same traces. The formula holds before AND after
     padding: ``pad_pml`` adds the absorbing layer in front of the model on each padded '-' face
     and moves ``origin`` back by width * spacing, which is the absolute position of the new
-    first node. (User ruling 2026-10-20, spec GRID_ORIGIN_ABSOLUTE. Until then the origin was
-    ignored when placing stations -- coordinates counted from the first node -- and ``pad_pml``
-    moved the origin forward; with origin = (0, 0, 0), the default, nothing has changed.)"""
+    first node. Coordinates are absolute even when the model is padded."""
     nt: int   # number of time steps
     dt: float # time step in seconds
 
@@ -431,7 +429,7 @@ class Grid(SpatialGrid):
 
         # Update the origin. The new first node lies `width` cells BEFORE the old one on every
         # padded '-' face, so its absolute position is origin - width * spacing (GRID_ORIGIN_ABSOLUTE,
-        # user ruling 2026-10-20: coordinates are absolute, and coord = origin + index * spacing must
+        # coordinates are absolute, and coord = origin + index * spacing must
         # hold on the padded grid too). Until 2026-10-21 this ADDED width * spacing, which made the
         # formula wrong after padding; no engine placed stations from it, so the sign was bookkeeping.
         dx, dy, dz = self.spacing
@@ -1157,7 +1155,7 @@ class ModelGrid:
 @dataclass
 class SharedWaveform:
     """One time series shared by every point of an injection entry, with a scalar amplitude per
-    point (O106, user order 2026-10-04).
+    point.
 
     Mathematically it IS the (nt, num_points) array ``W[t, i] = amplitudes[i] * wavelet[t]`` --
     ``expand()`` builds that array explicitly -- but it is stored as nt + num_points numbers and
@@ -1167,7 +1165,7 @@ class SharedWaveform:
     ``__array__`` (and indexing, ``len``) RAISE TypeError pointing to ``expand()``: ``np.asarray``
     on this object must fail loudly rather than silently allocate gigabytes -- and merely
     leaving ``__array__`` out is not enough, because numpy then silently returns a 0-d object
-    array (architect review O106 (2)). So any consumer of ``.waveforms`` that has not been taught
+    array. So any consumer of ``.waveforms`` that has not been taught
     about SharedWaveform refuses it with a TypeError instead of computing something else.
 
     Only sparse INJECTIONS accept it: point and 2.5-D line geometry, and (since O107 stage B1) every
@@ -1280,7 +1278,7 @@ class SharedWaveform:
 
 
 def _load_footprint(data):
-    """Rebuild an AcquisitionPhysicalSpace.footprint from its .npz keys (O107); None if absent."""
+    """Rebuild an AcquisitionPhysicalSpace.footprint from its .npz keys; None if absent."""
     if 'footprint_kind' not in data.files:
         return None
     def vec(k):
@@ -1313,13 +1311,12 @@ def _load_footprint(data):
 
 
 class _ArchiveRefused(ValueError):
-    """A readable .npz whose CONTENT is refused (O116). load() re-raises it as it is instead of falling
+    """A readable .npz whose CONTENT is refused. load() re-raises it as it is instead of falling
     back to the legacy-pickle reader, whose failure would bury the reason in an OSError."""
 
 
 def _gaussian_sigma_string_refusal(value):
-    """The one message for a string gaussian_sigma (O116; architect: name the function, do not
-    restate its rule as a constant)."""
+    """Explain how to specify gaussian_sigma without duplicating its validation rule."""
     return (f"gaussian_sigma={value!r}: there is no string form of the footprint width. The library's "
             f"lattice rule is the public function GeoHawk.simulations.devito_utils.auto_gaussian_sigma"
             f"(locations, spacing) -- on each axis along which the stations form a lattice, sigma = "
@@ -1331,8 +1328,7 @@ def _gaussian_sigma_string_refusal(value):
 @dataclass
 class Footprint:
     """The spatial footprint of a sparse injection (or, for extraction entries, of a finite
-    receiver aperture): an aperture kernel K, projected onto the grid (O107, user rulings
-    2026-10-04). ONE definition for every kernel, every engine, sources and receivers:
+    receiver aperture): an aperture kernel K, projected onto the grid. ONE definition for every kernel, every engine, sources and receivers:
 
         w_j = (K * phi)(x_j - x_0),     normalised to sum 1,
 
@@ -1341,8 +1337,7 @@ class Footprint:
     into / reads from (a staggered field uses its own staggered nodes).
 
     ``interpolation``  phi.  'kaiser' (default): Kaiser-windowed sinc of half-width
-        ``kaiser_half_width`` nodes (default 6, i.e. 12 nodes per axis; user ruling 2026-10-05,
-        architect review section 13), beta from Hicks (2002) Table 2 for that half-width (9.42 at
+        ``kaiser_half_width`` nodes (default 6, i.e. 12 nodes per axis), beta from Hicks (2002) Table 2 for that half-width (9.42 at
         6, 6.31 at 4). Why 6 and not 4: a zero-thickness element read half a cell off a node row,
         source and receiver both interpolated, differs from the on-row element by 1.3e-3 with
         r = 4 and by 7.7e-5 with r = 6 at 10 points per wavelength -- the window, not the
@@ -1364,7 +1359,7 @@ class Footprint:
         the weights are phi itself). A scalar is accepted only through the legacy
         ``gaussian_sigma`` alias (see AcquisitionPhysicalSpace) and with method='dense', where it
         keeps its old meanings (devito_utils.footprint_sizes).
-    ORIENTATION (O107 stage B1; user ruling and architect review section 14) -- angles first:
+    ORIENTATION -- angles first:
     ``tilt_deg`` (2-D and 3-D), ``azimuth_deg`` and ``roll_deg`` (3-D). Each is a scalar (shared by
     every element of the entry) or a 1-D array with one value per element. With an orientation,
     ``size`` is the IN-PLANE size: a scalar width (box) or sigma (gaussian) of a 2-D element, a
@@ -1393,7 +1388,7 @@ class Footprint:
            R e_x is the angle input's rule; a normal= given WITHOUT tangent= takes instead +x projected
            onto the element plane (+y when the normal is along x) -- devito_utils._element_tangent.
            The two differ in general and are not one rule.
-      3-D BOX SIZE (O107 B2, architect): an (a, b) PAIR is the edge lengths in the element's own frame
+      3-D BOX SIZE: an (a, b) PAIR is the edge lengths in the element's own frame
            (a along the first edge, b along normal x first edge) and is how an oriented or tilted box is
            sized; a per-grid-axis (x, y, z) TRIPLE is legal only for a normal along a grid axis, without
            tangent= / roll_deg= (it would not turn with them). A tilted footprint (stage one) needs an
@@ -1463,7 +1458,7 @@ class Footprint:
                     raise ValueError("Footprint size must be finite and >= 0.")
                 self.size = float(sz)
             else:
-                # O107-B2 (architect, 2026-10-05): a PAIR (a, b) is the edge lengths of a 3-D box in the
+                # O107-B2: a PAIR (a, b) is the edge lengths of a 3-D box in the
                 # ELEMENT's own frame -- a along the tangent, b along normal x tangent -- for an oriented box
                 # only; a TRIPLE keeps its per-grid-axis meaning. Length tells them apart, no new name.
                 pair = sz.shape == (2,) and self.kind == 'box' and (self.normal is not None or self.tilt_deg is not None)
@@ -1612,10 +1607,10 @@ class AcquisitionPhysicalSpace:
     # O107 this is the alias footprint=Footprint('gaussian', sigma): the PROJECTION footprint,
     # default interpolation 'kaiser' (it used to select the whole-grid dense Gaussian, which is
     # now Footprint(method='dense') -- an explicit, single-wavelet choice).
-    # There is NO string form (O116): 'auto' used to be accepted here and failed only at save() or
+    # There is NO string form: 'auto' used to be accepted here and failed only at save() or
     # at the first propagation; it is refused at construction, pointing to auto_gaussian_sigma.
     gaussian_sigma: object = None
-    # Generalised footprint (O107): a Footprint (kernel x interpolation, see that class).
+    # Generalised footprint: a Footprint (kernel x interpolation, see that class).
     # gaussian_sigma=sigma is kept as the alias Footprint('gaussian', sigma) -- give one or the
     # other, not both. Honoured on sources AND, since O107, on extraction entries (a finite
     # receiver aperture: the same operator read transposed).
@@ -1641,7 +1636,7 @@ class AcquisitionPhysicalSpace:
     # path is untouched. Components already present in ``waveforms`` win.
     components: Optional[tuple] = None
     #: INTERNAL -- set only by devito_utils.merge_sparse_entries, never by users: for a merged
-    #: table, {component: merged column indices of the entries that carry it} (O133); carried
+    #: table, {component: merged column indices of the entries that carry it}; carried
     #: through the engines' per-family rebuilds by devito_utils._rebuild_acquisition.
     _component_columns: Optional[dict] = field(default=None, repr=False, compare=False)
 
@@ -1704,7 +1699,7 @@ class AcquisitionPhysicalSpace:
                                                 dtype=(self.dtype or np.float64))
                 mpi_print(f"Waveform '{comp}' initialized to zeros with shape {self.waveforms[comp].shape}.")
             elif isinstance(wave, SharedWaveform):
-                # O106: one wavelet shared by every point. Same dtype rule as an array (below);
+                # one wavelet shared by every point. Same dtype rule as an array (below);
                 # the point count is bound here so .shape answers (nt, num_points).
                 _w = wave.astype(np.dtype(self.dtype), copy=False) if self.dtype is not None else wave
                 if _w.num_points is None:
@@ -1793,7 +1788,7 @@ class AcquisitionPhysicalSpace:
             # the dtype, so load() restores it; a file written before 2026-08-25 genuinely
             # holds float32 and correctly comes back as float32.
             if isinstance(self.waveforms[comp], SharedWaveform):
-                # O106: two keys instead of the (nt, num_points) array; load() recognises the pair.
+                # two keys instead of the (nt, num_points) array; load() recognises the pair.
                 sw = self.waveforms[comp]
                 save_dict[f'waveform_{comp}__shared_wavelet'] = np.asarray(sw.wavelet)
                 save_dict[f'waveform_{comp}__shared_amplitudes'] = sw.amplitude_array()
@@ -1870,7 +1865,7 @@ class AcquisitionPhysicalSpace:
                 gs = None
                 if 'gaussian_sigma' in data.files:
                     _raw = np.asarray(data['gaussian_sigma'])
-                    if _raw.dtype.kind in 'USO':             # an archive written with a string (O116)
+                    if _raw.dtype.kind in 'USO':             # an archive written with a string
                         raise _ArchiveRefused(f"{filename}: " + _gaussian_sigma_string_refusal(_raw.item()))
                     _gs = np.asarray(_raw, dtype=np.float64)
                     if _gs.ndim == 0:
@@ -3171,7 +3166,6 @@ class WavefieldFrequencyParams:
     point source leaves a WAKE (G_2D ~ 1/t, hence a t^-3 tail for a Ricker) that no
     thickening of the absorbing layer removes.  Do round-off-level frequency-domain work
     in 1D or 3D; in 2D judge a residual by how it scales with the record length instead.
-    (GPR_FWI_WORKSPACE/jacobian_onthefly_dft_acoustic, 2026-08-14.)
 
     STRIDE -- the answer to the memory paragraph above.  ``stride`` is one integer for
     all four axes, or ``(s_x, s_y, s_z, s_t)``.  It decimates the TRANSFORM, never the
@@ -3473,7 +3467,7 @@ class PlaneWaveInjection:
         if self.kind == 'standing_mode':
             # The partner is the magnetic component of the same standing wave. It is required,
             # not inferred, so that the caller states which field the second half of the state
-            # goes into (user ruling 2026-10-20). Frequency and impedance are NOT inputs here:
+            # goes into. Frequency and impedance are NOT inputs here:
             # the engine derives them from the medium, so passing them would be ignored.
             if not self.component or self.partner is None:
                 raise ValueError("kind='standing_mode' requires component (the E component, e.g. "
@@ -3711,7 +3705,7 @@ class BoundaryBandParams:
     strip_interior: Optional[int] = None      # n_i; None -> order - M_t
     strip_extension: int = 0                  # O19: samples the strip line is stored BEYOND each end (into the PML zone); 0 = ring only (pre-O19, refused at reverse)
     strip_inset: int = 0                      # O21: the ring sits this many cells INSIDE the model-zone edge, so its exterior `reach` cells are true model-zone solution, not CPML (F1 mechanism); 0 = pre-O21, refused at reverse
-    # --- STORE IDENTITY (O15, 2026-09-02). Who WROTE this store, so a reverse cannot consume
+    # --- STORE IDENTITY. Who WROTE this store, so a reverse cannot consume
     # another engine's band: an acoustic_vd store (('vx','vz','p'), seed_levels 1) fed to the
     # scalar acoustic reverse returned finite, plausible, 4.19e4x-wrong fields with no error,
     # because the manifest carried no identity and the shape gate compared the store with ITSELF.
@@ -3989,12 +3983,12 @@ class CheckpointParams:
     backend: str = 'ram'                  # 'ram' | 'disk'
     directory: Optional[str] = None       # required when backend='disk'
     base_filename: str = 'checkpoints'
-    # O113: None = follow the engine. The old default (np.float32) was read by NOTHING -- every
+    # None = follow the engine. The old default (np.float32) was read by NOTHING -- every
     # executor built its store at the engine's precision -- so a double-precision run's default
-    # request declared a precision it never got (measured 2026-10-05, evidence_O113_recon_dtype/).
+    # request declared a precision it never got (measured 2026-10-05).
     # An explicit value is now checked at every entry by devito_utils.storage_request_dtype:
     # equal to the engine is accepted, anything else is refused (narrow checkpoint storage would
-    # enter the replay's arithmetic and is not implemented; architect ruling O113).
+    # enter the replay's arithmetic and is not implemented).
     dtype: object = None
     full_psi: bool = False                # store full psi fields instead of PML-only slabs
 
@@ -4005,7 +3999,7 @@ class CheckpointParams:
             raise ValueError("backend='disk' requires a directory.")
         if self.n_checkpoints is not None and int(self.n_checkpoints) < 1:
             raise ValueError(f"n_checkpoints must be >= 1 (or None), got {self.n_checkpoints}.")
-        # O113: keep None as None -- np.dtype(None) is float64, which would turn "follow the
+        # keep None as None -- np.dtype(None) is float64, which would turn "follow the
         # engine" into an explicit double-precision request.
         self.dtype = None if self.dtype is None else np.dtype(self.dtype)
 
@@ -4039,9 +4033,9 @@ class CheckpointParams:
             fn,
             n_checkpoints=int(self.n_checkpoints or 0), base_filename=self.base_filename,
             directory=str(self.directory),
-            # O113: no 'dtype' key any more. It recorded the REQUEST, which no executor read,
+            # no 'dtype' key any more. It recorded the REQUEST, which no executor read,
             # next to 'store_dtype' (the store's actual precision) -- two keys that disagreed by
-            # default. 'store_dtype' is the one value of record (architect ruling O113).
+            # default. 'store_dtype' is the one value of record.
             full_psi=bool(self.full_psi),
             levels=np.asarray(self._levels, np.int64),
             slot_levels=np.asarray(lv, np.int64),
@@ -4060,7 +4054,7 @@ class CheckpointParams:
         opened here (containers stay numpy-only); the engine reattaches it lazily from
         ``_store_meta`` on the first replay/seed call."""
         z = np.load(filename, allow_pickle=False)
-        # O113: the precision is the STORE's ('store_dtype'), never a manifest's legacy 'dtype'
+        # the precision is the STORE's ('store_dtype'), never a manifest's legacy 'dtype'
         # key, which recorded an unread request and is ignored when present (older manifests).
         # The engine entry then checks it against its own precision like any explicit request.
         if 'dtype' in z.files and str(z['dtype']) != str(z['store_dtype']):

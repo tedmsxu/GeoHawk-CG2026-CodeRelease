@@ -96,7 +96,7 @@ class OmittedCapabilityHook:
         # (for example a property that reads ``self.pde_type`` on a half-built engine). The name then
         # exists on the class, and the useful message is the one from inside the property. Evaluate
         # the property again without this hook, so that its own error reaches the caller unchanged,
-        # exactly as it does for a class without a __getattr__ (reviewer item R2, 2026-10-14).
+        # exactly as it does for a class without a __getattr__.
         for klass in type(self).__mro__:
             if name in vars(klass):
                 return object.__getattribute__(self, name)

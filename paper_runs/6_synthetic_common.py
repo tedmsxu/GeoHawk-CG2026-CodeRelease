@@ -27,7 +27,7 @@ API of the pinned library.
 The data folder (CG2026_DATA_DIR, default ``cavity_gpr_data`` next to the notebooks) is the Zenodo
 dataset of the paper (DOI 10.5281/zenodo.24534734) unpacked; it holds
 
-    data/shot_*.npz       13,225 zero-offset traces (keys trace, src, rec, idx, dx, dt, nt, f0)
+    data/shot_*.npz       13,225 traces at a fixed 0.5 m offset (keys trace, src, rec, idx, dx, dt, nt, f0)
     model/eps_r.npz       the true model (keys eps_r, dx, n_air), 676 x 676 x 260 cells of 0.1 m
     direct_wave_air.npy   the direct wave modelled in an air-only grid with the survey's settings
 

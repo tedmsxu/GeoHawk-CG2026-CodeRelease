@@ -7,7 +7,7 @@
 #                 that package and the packages it depends on
 #   dimension     2 or 3; must agree with the tutorial's own TUTORIAL_DIMENSION (none written = 2)
 #   why           optional, may be left out (empty): why the row names a distribution other than the
-#                 single smallest one that holds everything the tutorial imports; a reviewer reads each
+#                 single smallest one that holds everything the tutorial imports; check each entry
 file	distribution	dimension	why
 forward.py	geohawk-acoustic	2
 poststack_rtm.py	geohawk-acoustic	2

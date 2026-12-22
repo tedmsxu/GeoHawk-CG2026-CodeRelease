@@ -19,8 +19,8 @@
 """Footprint weights that do NOT factor axis by axis (O107 stage B1): a transducer element lying
 at an angle to the grid (2-D oblique segment) and a circular element (3-D disc in a grid plane).
 
-Same definition as every other footprint (devito_utils.footprint_coefficients, architect review
-sections 9-13): the weight of grid node x_j is
+    Same definition as every other footprint (devito_utils.footprint_coefficients):
+The weight of grid node x_j is
 
     w_j = integral over the element aperture of  K(s) * Phi(x_j - x0 - s) ds,   normalised to sum 1,
 
@@ -54,7 +54,7 @@ def _gl(n):
     return _GL_CACHE[n]
 
 
-#: O123 (architect ruling): Gauss-Legendre points per piece grow with the piece, at least
+#: Gauss-Legendre points per piece grow with the piece, at least
 #: _GL_PER_CELL per cell and never fewer than _GL_MIN. A fixed 32 left a 45-degree Kaiser r=6 piston of
 #: 45 / 90 cells moving by 1.4e-10 / 9.4e-11 when doubled (pieces up to 2r/sin(45) = 17 cells long).
 #: The floor is 32, not 16 (O123 v2): in a tilted 3-D element a short outer slab can still need it -- its
@@ -169,7 +169,7 @@ def segment_weights_2d(center, tangent, kind, half, interpolation='kaiser', r=6,
 def _disc_plane(da, db, R, interpolation, r, gl, gl_mult=1):
     """(1 / (pi R^2)) * double integral over the disc |s| <= R of phi(da - s_a) phi(db - s_b), for
     offsets ALREADY folded into the octant da >= db >= 0. Outer variable theta (s_a = R sin theta),
-    inner s_b across the chord [-R cos theta, R cos theta]; both split at every kink. Points (O123): an
+    inner s_b across the chord [-R cos theta, R cos theta]; both split at every kink. Points: an
     outer piece by its arc length R d(theta); its inner pieces by the longest of them."""
     kk = _kinks(interpolation, r)
     out = np.empty(da.shape[0])
@@ -232,7 +232,7 @@ def disc_weights_plane(center_ab, radius, interpolation='kaiser', r=6, gl=None, 
 
 
 # ---------------------------------------------------------------------------------------------
-# Element orientation from angles (architect review section 14; user ruling 2026-10-05)
+# Element orientation from angles
 # ---------------------------------------------------------------------------------------------
 def cosd(a):
     """cos of an angle in degrees, EXACT (0, +1, -1) at every multiple of 90: np.cos(pi/2) is 6e-17,
@@ -273,7 +273,7 @@ def frame_3d(tilt_deg, azimuth_deg=0.0, roll_deg=0.0):
     """R = R_z(phi) R_y(theta) R_z(psi) (Z-Y-Z: phi = azimuth, theta = tilt, psi = roll) applied to the
     reference element (normal e_z, first edge e_x): n = R e_z = (sin t cos p, sin t sin p, cos t),
     t = R e_x. Every input maps to one rotation; at theta = 0 or 180 only phi +- psi matters, and the
-    inputs are NOT rewritten (architect 14.3). Returns (n, t) as (k, 3) arrays."""
+    inputs are NOT rewritten. Returns (n, t) as (k, 3) arrays."""
     th, ph, ps = np.broadcast_arrays(*[np.atleast_1d(np.asarray(v, dtype=np.float64))
                                        for v in (tilt_deg, azimuth_deg, roll_deg)])
     ct, st, cp, sp, cs, ss = cosd(th), sind(th), cosd(ph), sind(ph), cosd(ps), sind(ps)
@@ -433,7 +433,7 @@ def _tilted_one(d, t1, t2, kind, A, B, R, interpolation, r, gl, gl_mult=1):
     ub = np.unique(np.clip(P[:, 0], lo_u, hi_u))
     if ub.size < 2:
         return 0.0
-    # points (O123): an outer slab by its length in u (disc: arc length R d(theta)); its inner pieces in
+    # points: an outer slab by its length in u (disc: arc length R d(theta)); its inner pieces in
     # v by the longest of them, so every piece has at least 8 points per cell
     if kind == 'disc':
         th = np.unique(np.arcsin(np.clip(ub / R, -1.0, 1.0)))

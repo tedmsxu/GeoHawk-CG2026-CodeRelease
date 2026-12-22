@@ -48,7 +48,7 @@ EXACT = 1e-12          # transverse mirrors, interior-only: measured 0.0
 AXIAL = 1e-5           # staggering-axis mirror, interior-only: measured 2.5e-7
 PML_FACE = 1e-8        # transverse mirrors with the PML engaged: measured 1.7e-12; bug was 2.2e-3
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate
@@ -123,7 +123,7 @@ def test_3d_pml_plus_minus_face_equality(tiny, pde):
     # staggering-direction boundary effect, tracked in CODE_REVIEW_maxwell_devito.md. Not asserted.
 
 
-# AIR ARMS (O140, architect ruling 2026-10-07). The fixtures above use eps_r = 3.2. Until O140
+# AIR ARMS. The fixtures above use eps_r = 3.2. Until O140
 # the absorbing layer was sized with min(eps), i.e. damped 3.2x harder than asked for in these
 # fixtures, so hardly any wave reached the outer '+' cells -- and the '+'-face defect fixed by
 # O137 stayed below 1e-8 (measured on the pre-O137 code: 5.5e-10 at eps_r = 3.2, 8.7e-7 in air).

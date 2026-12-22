@@ -189,14 +189,14 @@ Pitfalls
 
 Notes for maintainers
 ---------------------
-* Station stagger (MX-STAGGER, user ruling 2026-10-12, spec MAXWELL_STATION_STAGGER.md): until
+* Station stagger: until
   base 25ea97f a station on a staggered component was read or fed at the sample Devito labels x,
   physically half a cell further along each staggered axis. Every Maxwell station site now
   subtracts devito_utils.stagger_coordinate_shift (stagger_compensate=True). Measured on the
   mirror pairs before / after: 3-D Hx peak ratio 1.595 -> 1, 2-D TM Hz 1.259 -> 1
   (test_maxwell_station_stagger.py).
 * mu-defect: not fixed because changing the injection scaling would move every calibrated
-  amplitude; compensated in the time-domain Jacobian (ruling R-D); registered as a strict
+  amplitude; compensated in the time-domain Jacobian; registered as a strict
   xfail in tests/GeoHawk/simulations/test_adjoint_gate.py; evidence in the jacobian_time_maxwell
   workspace study (MU_DEFECT_CITABLE).
 * One verb per method (architecture D18): ``fwd(fwd_type=...)`` / ``adj(adj_type=...)`` and both
@@ -348,7 +348,7 @@ class PECParams:
     Notes for maintainers
     ---------------------
     * Part of the ``boundary_condition=[...]`` list API (2026-07-18); defined here with the
-      engine that implements it, not in the shared containers (user ruling 2026-10-03, O103).
+      engine that implements it, not in the shared containers.
     * Bare-face behaviour: magnetic wall on every face in cpml_type1/2/3 and TM since O137; the
       unpaired '+' H sample at N-1/2 is frozen (devito_utils.pin_unpaired_plus_sample) so the
       '+' end matches the '-' end, where the zero halo holds H = 0 half a cell beyond node 0.
@@ -357,7 +357,7 @@ class PECParams:
       found'), item 1 (O157a). The deb2320 commit message says cpml_type0 is "not covered",
       which is wrong for its absorbing slabs. With no PML at all (pml_width 0) cpml_type0 is
       magnetic on '-' faces and electric on '+' faces (the pre-O137 asymmetric box).
-    * Outward growth since user ruling 2026-10-02; before that the shell was painted over the
+    * The shell grows outward. In earlier versions the shell was painted over the
       outermost model cells and shrank the model. Source and receiver coordinates are shifted
       by ``width`` on the '-' faces, as for a PML.
     * mode='pin' (exact tangential-E zeroing via subdomain equations, pde_type='cpml' only)
@@ -415,7 +415,7 @@ PDE_TYPES = {
     #
     # Notes for maintainers: "how this engine discretises Maxwell" is base configuration
     # (architecture D12): it belongs to the constructor and is the same for every verb.
-    # Naming ruling 2026-08-19: explicit names pin a fixed implementation forever; the two
+    # Explicit names pin a fixed implementation forever; the two
     # aliases (PDE_TYPE_ALIASES below) float to the member of their family the library recommends.
     'cpml_type0':    'maxwell_equations_CPML_type0',    # 3D double-buffer psi (reference)
     'cpml_type1':    'maxwell_equations_CPML_type1',    # 3D full-grid single-buffer psi
@@ -429,21 +429,12 @@ PDE_TYPES = {
 }
 
 
-# Short names: 'cpml' (3-D) and 'tm' (2-D) float to one member of their family (naming ruling
-# 2026-08-19) -- today 'cpml_type3' and 'tm_cpml_type3', whose measured advantage is
+# Short names: 'cpml' (3-D) and 'tm' (2-D) float to one member of their family -- today 'cpml_type3' and 'tm_cpml_type3', whose measured advantage is
 # half the E/H field memory (TM_CPML_TYPE3, 2026-10-18; no speed-up is claimed for them). Use an explicit name when you need a fixed
 # implementation, for example 'cpml_type2' / 'tm_cpml_type2' to write a band store or build a
 # frequency Jacobian (the two things type3 refuses).
-# Notes for maintainers: user ruling 2026-08-19, superseding the 2026-08-04 "'cpml' is the
-# canonical name of type1" decision ('cpml_type1' is a real explicit name again). An alias may
-# only be re-pointed when the new target supports EVERY channel the previous one did:
-# cpml_type2 does, including source_hilbert (its Hilbert companion field set keeps
-# full-grid psi -- a mixed layout, numerically identical to type1's). The 'cpml' alias now
-# points at cpml_type3 (single-slot E/H; it refuses the band save and the frequency Jacobian), see the constructor's error message. The 'tm' alias
-# followed the same rule on 2026-10-18 (user ruling, spec TM_CPML_TYPE3 v1.1): 'tm' ->
-# 'tm_cpml_type3', with the 3-D capability table measured cell by cell (the band save and the
-# frequency Jacobian refuse it by name and point to 'tm_cpml_type2').
-# The pre-2026-07-15 'claude2'/'standard' names are dead.
+# Both aliases select the single-slot implementation. For boundary-band
+# storage or frequency-domain Jacobians, use the explicit type2 variants.
 PDE_TYPE_ALIASES = {'cpml': 'cpml_type3', 'tm': 'tm_cpml_type3'}
 
 
@@ -466,7 +457,7 @@ class _OutwardPad:
     ``AcquisitionPhysicalSpace.pad_pml`` read, so the wall is added outside the model exactly
     like an absorbing layer and the model keeps every cell. A PMLParams is not used because its
     checks and its damping settings have nothing to do with a conductor shell.
-    (User ruling 2026-10-02: a boundary must never take cells away from the model.)"""
+    (A boundary must never take cells away from the model.)"""
     __slots__ = ('width', 'faces')
 
     def __init__(self, width, faces):
@@ -644,7 +635,7 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
         pml, pec_list = self._parse_boundary_condition(pml, boundary_condition, exempt=exempt)
         # Private padded copies: the engine NEVER mutates caller objects.
         self.grid = copy.deepcopy(grid)
-        # GRID_ORIGIN_ABSOLUTE (user ruling 2026-10-20): station coordinates are ABSOLUTE, in the
+        # GRID_ORIGIN_ABSOLUTE: station coordinates are ABSOLUTE, in the
         # frame of the grid the caller built; keep that grid's origin (before any padding) so
         # every verb can take it off the stations (common.forward_utils.to_placement_frame).
         self._model_origin = tuple(float(o) for o in self.grid.origin)
@@ -656,14 +647,14 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
         self.grid.check_FDTD_stability_condition(self.materials, FD_space_order=int(space_order))
         # An absorbing layer thinner than the stencil that reaches through it leaks
         # silently -- the run completes and two arms built that way even compare
-        # bitwise-equal, so no gate sees it (user ruling 2026-09-29: raise, not warn).
+        # bitwise-equal, so no gate sees it.
         check_pml_width_against_order(self.pml, int(space_order), engine='MaxwellDevito')
         if self.pml.width > 0 and len(self.pml.faces) > 0:
             self.grid.pad_pml(self.pml)
             self.materials.pad_pml(self.pml)
         # PEC conductor shells: the grid is GROWN OUTWARD by ``width`` cells on every
         # declared (non-PML) face, exactly as the absorbing layer is, and the new cells
-        # are painted with conductivity. WHY outward (user ruling 2026-10-02): until then
+        # are painted with conductivity. WHY outward: until then
         # the shell was painted onto the outermost cells of the caller's own model, so a
         # 2-cell wall on a 41-cell box silently turned it into a 37-cell cavity -- every
         # reflection arrived early, and the model the user built was not the model that
@@ -721,7 +712,7 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
             'source_type': 'point',
         }
 
-        # O107: the wall cells a footprint must not touch (architect review section 4, class 3),
+        # the wall cells a footprint must not touch,
         # per ACTIVE axis as (cells at the low end, cells at the high end); walls are the
         # outermost padding on their faces.
         _walls = list(self._pec_pads)
@@ -811,7 +802,7 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
         a = _to_placement_frame(acq, self._model_origin,
                                 (self.pml,) + tuple(getattr(self, '_pec_pads', ())), self.grid.spacing)
         _refuse_stations_outside_the_grid(a, self.grid, 'sparse entry')   # O122: no silent off-grid station
-        # B1 (user ruling 2026-10-21; hub 06:1x: metal-wall cells count as outside the model too): a station
+        # B1: a station
         # must lie inside the PHYSICAL model -- refused by name in the absorbing layer or the PEC-wall cells.
         # Checked after the grid check, so a station off the grid altogether keeps that refusal and wording.
         _layer_faces = tuple(self.pml.faces) if (self.pml.width > 0 and len(self.pml.faces) > 0) else ()
@@ -915,7 +906,7 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
             wave moving along +k, phase +omega*dt/2. ``direction`` only flips the partner's sign, so
             flipping it with the same k gives a state that is off a one-way wave by an error of
             order omega*dt. Measured: the trace overshoots to about 1.07 instead of 1.00 at omega*dt
-            of about 0.15 (evidence_MAXWELL_SEED_HILBERT/refuse/probe_direction.py).
+            of about 0.15.
         slice_injections : list of WavefieldSliceParams, at most one
             Saved 2-D slices written back into the field at their recorded time steps, the mirror
             of ``slice_extractions``. Cannot be combined with ``boundary_extractions``.
@@ -970,12 +961,11 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
         * A seeded run (``wavefield_injections``) cannot be captured: combined with
           ``boundary_extractions`` or ``checkpoint_extractions`` it raises ValueError. Those two
           marches do not load the initial field, so the store would hold the wavefield of the
-          sources alone (SEED-ON-CAPTURE-REFUSE, user ruling 2026-10-20).
+          sources alone.
         * ``source_hilbert=True`` raises ValueError when it is combined with ``wavefield_injections``
           (any seed) or ``slice_injections``, or when there is no ``sparse_injections`` source. The
           Hilbert companion fields are driven by the source alone; a seed or an injected plane would
-          reach only the ordinary fields, and Udown/Uup would be wrong
-          (MAXWELL-SEED-HILBERT-REFUSE, user ruling 2026-10-21).
+          reach only the ordinary fields, and Udown/Uup would be wrong.
         * A warning about points per wavelength means the grid is too coarse for the source
           spectrum: the run completes, but late, ringing arrivals can look like geology.
 
@@ -991,7 +981,7 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
           frames); the shell re-write lives in the reconstruction verbs.
         * The previous wording said checkpoint_extractions is "pde_type='cpml_type2' only";
           _checkpoint_workspace accepts every pde_type mapped to the type1 executor (cpml_type1/2/3)
-          and the TM types (open question to the architect, docs package of 2026-10-12).
+          and the TM types.
         """
         sp_in = _normalize_channel(sparse_injections, 'sparse_injections')
         wf_in = _normalize_channel(wavefield_injections, 'wavefield_injections', max_entries=1)
@@ -1006,7 +996,7 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
         fq_out = _normalize_channel(frequency_wavefield_extractions,
                                     'frequency_wavefield_extractions', max_entries=1)
         cp_out = _normalize_channel(checkpoint_extractions, 'checkpoint_extractions', max_entries=1)
-        # O113: a capture run's checkpoint / band store requests are checked at entry by the one rule (devito_utils.
+        # a capture run's checkpoint / band store requests are checked at entry by the one rule (devito_utils.
         # storage_request_dtype): a snapshot request means what it means on the forward run
         # (None follows the engine, narrower is honoured on the way out, wider is refused);
         # a checkpoint or band store is kept at the engine's precision and any other request
@@ -1058,10 +1048,10 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
                     "deprecated and will not gain the channel; use pde_type='cpml' (which seeds "
                     "the field) or 'no_bc' if you want no absorbing layer at all.")
             if bd_out or cp_out:
-                # SEED-ON-CAPTURE-REFUSE (user ruling 2026-10-20, "refuse by name"). The band-save
+                # SEED-ON-CAPTURE-REFUSE. The band-save
                 # branches of the propagators (TM and 3-D) and the checkpoint capture march return
                 # before the seeder runs, so a seeded capture used to return normally with the
-                # seed silently dropped. Measured on 017c6d0 (probe of evidence_SEED_ON_CAPTURE_REFUSE,
+                # seed silently dropped. Measured on 017c6d0 (probe of
                 # 3-D cpml_type1/2/3 and TM tm_cpml_type1/2/3, 'cosine' and 'plane_wave'): with no source
                 # the capture's receiver trace read exactly 0.0 where the plain seeded run reads 0.78,
                 # and the checkpoint store and the band files were bitwise identical with and without
@@ -1092,7 +1082,7 @@ class MaxwellDevito(*engine_capabilities('maxwell')):
             if hilbert_fir_halflen is not None:
                 dFD['hilbert_fir_halflen'] = int(hilbert_fir_halflen)
         if source_hilbert and self._dFD.get('PDE_type') == 'maxwell_equations_CPML_type1':
-            # MAXWELL-SEED-HILBERT-REFUSE (user ruling 2026-10-21, option A: refuse by name): the
+            # MAXWELL-SEED-HILBERT-REFUSE: the
             # Hilbert companion fields follow the source only, so a seed, a slice injection or a
             # missing source is refused (maxwell/direction_separation.py says why).
             _refuse_source_hilbert_with_injections(plane_wave, initial_state, inject_slices, sources)

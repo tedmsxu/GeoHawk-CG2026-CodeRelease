@@ -21,7 +21,7 @@
 WHAT IS CLAIMED. With the reference wavefield taken by either route (full or checkpoint), each process keeps
 the weight W only on the model cells inside its own slab of the padded grid, and still returns the SAME
 Born data and the SAME gradient as one process does -- bitwise, on every process. Measured on this
-fixture (2026-10-07, evidence_O136_P4b): d and g bitwise at 2 and 3 processes for both engines; the
+fixture (2026-10-07): d and g bitwise at 2 and 3 processes for both engines; the
 per-process W is 288/288 cells at 2 processes and 144/288/144 at 3 (the edge processes hold the
 absorbing layers), and the pieces cover the model exactly once.
 
@@ -31,7 +31,7 @@ This fixture is chosen so that it does not: dx = 2^-4 and every station on a nod
 O125 rank-local-origin rounding. The bitwise reading is therefore a measured property of the fixture,
 and a change that breaks it is something to understand, not noise to tolerate.
 
-THE GATES (each has a strike in evidence_O136_P4b that turns it red):
+Regression checks:
 * rank invariance: every process's d and g equal the 1-process d and g;
 * the dot-product identity <J dm, r> = <dm, J^T r> holds on every process, at the 1-process precision;
 * storage: each process's W holds exactly its owned cells, the owned sets partition the model, and
@@ -39,7 +39,7 @@ THE GATES (each has a strike in evidence_O136_P4b that turns it red):
 
 Both routes are gated: 'full' (the forward's snapshot kept rank-local inside O136 P2's
 rank_local_memory_storage scope) and 'checkpoint' (recompute from the rank-aware checkpoint store).
-A fourth gate checks the user-facing side of the same rule (user ruling 2026-10-07): the PUBLIC
+A fourth gate checks the user-facing side of the same rule: the PUBLIC
 checkpoint verb asked for wavefield_extractions under MPI refuses on every process instead of
 handing back one process's block as if it were the field. The ownership helpers themselves are gated
 in test_rank_local_storage_o136.py (O136 P2). The 'boundary' route under MPI waits for O138 (O136 P1
@@ -178,7 +178,7 @@ def _check_the_lever(res, case):
     the listing Devito handed it, the order it fetched the rock properties in) and, in the reversed
     cases, CHECK that the lever did what the gate relies on: it fired on process 1, and processes 0 and
     1 were handed different listings. Without that check a change in Devito's own order could turn the
-    reversed case into a second as-listed case, green on a broken sampler (reviewer, O156c round 1)."""
+    reversed case into a second as-listed case, green on a broken sampler."""
     nranks, route = case
     recs = [_rank(res, k) for k in range(nranks)]
     print(f"\n{_cid(case)}: process grid {tuple(recs[0]['topology'])}, index ranges per axis on each "
@@ -196,14 +196,13 @@ def _check_the_lever(res, case):
 @mpi_required
 @pytest.mark.parametrize("case", _tiered(_CONDUCTIVE))
 def test_telegrapher_jacobian_in_a_conductive_model_equals_one_process(tmp_path_factory, case):
-    """O156c (user ruling 2026-10-08: refuse until fixed, lift once fixed). In a conductive medium
+    """In a conductive medium
     (sigma = 0.04 S/m, sigma*dt/eps ~ 0.1) the telegrapher Jacobian on 2 and 3 MPI processes gives the
     one-process Born data J dm and gradient J^T r, bit for bit, on every process. Before O156 the source
     sampler could exchange mu and epsilon on one process and these differed by up to tens of percent.
     The reversed cases hand process 1 the reversed listing and CHECK (``_check_the_lever``) that processes
     0 and 1 were then handed different listings, so with the sampler repair reverted they read wrong
-    data whenever that disagreement exchanges two properties (measured: red in every run so far,
-    evidence_O156). The as-listed cases go red without the repair only by chance (the reviewer's probe
+    data whenever that disagreement exchanges two properties (measured: red in every run so far). The as-listed cases go red without the repair only by chance (a separate probe
     read one bitwise green on the reverted tree)."""
     nranks, route = case
     ref = _rank(_run(tmp_path_factory, 'telegrapher', 'full_conductive', 1), 0)

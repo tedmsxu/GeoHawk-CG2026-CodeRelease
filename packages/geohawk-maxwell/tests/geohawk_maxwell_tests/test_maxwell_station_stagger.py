@@ -16,7 +16,7 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""A Maxwell station is sampled at the coordinate you give (MX-STAGGER, user ruling 2026-10-12).
+"""A Maxwell station is sampled at the coordinate you give.
 
 Each Yee component lives half a cell off the nodes along the axes it is staggered on (Ex along x, Hx
 along y and z, ...). Devito places a sparse point by treating a field's samples as if they sat on the
@@ -27,7 +27,7 @@ along each staggered axis of C. Now every Maxwell station is registered at its p
 THE MEASUREMENT (spec MAXWELL_STATION_STAGGER.md, Q2). A mirror pair of receivers around a source that
 sits on a symmetry centre must read mirror-image traces. For a magnetic component the image is ODD
 (Hx ~ dEz/dy changes sign under y -> -y), so the pair must satisfy a(t) + b(t) = 0. Readings before the
-change (base 3b68251, evidence_MXSTAGGER/logs/q2_base_3b68251.log): 3-D Hx pair at c +- 6 cells,
+change (base 3b68251): 3-D Hx pair at c +- 6 cells,
 peak ratio 1.595 and a one-cell arrival difference; 2-D TM Hz pair at +-5 cells, ratio 1.259. After:
 exact to round-off. The electric controls (Ez in 3-D, the node-located Ey in 2-D TM) were symmetric
 before and stay so.

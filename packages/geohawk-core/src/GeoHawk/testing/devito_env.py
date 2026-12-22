@@ -87,7 +87,7 @@ def configure(want_gpu):
     return os.environ["DEVITO_LANGUAGE"]
 
 # --------------------------------------------------------------------------------------------
-# CARD IDENTITY SELF-CHECK (O31, user order 2026-09-03)
+# CARD IDENTITY SELF-CHECK
 #
 # "Which card did I actually get?" must be answered BY THE PROCESS, not by the variable it was
 # launched with. On this machine the physical numbering and CUDA's enumeration have already
@@ -212,8 +212,7 @@ def write_card_identity(message, where=None):
     """Persist the line to a file as well as printing it.
 
     pytest-xdist swallows worker stdout: measured, the fixture's print appears twice under -n 0
-    and ZERO times under -n 2, and the runner uses -n 6. The user's order is that the line be
-    printed AND quoted in the report, so it has to survive to a file the runner can collect."""
+    and ZERO times under -n 2, and the runner uses -n 6. Write the line to a file so the runner can collect it."""
     d = where or os.environ.get("GEOHAWK_CARD_LOG_DIR") or tempfile.gettempdir()
     try:
         os.makedirs(d, exist_ok=True)

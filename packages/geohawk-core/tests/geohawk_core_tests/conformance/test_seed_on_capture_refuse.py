@@ -16,7 +16,7 @@
 #
 # Copyright (C) 2025-2026 Linan Xu
 
-"""A seeded run cannot be captured: SEED-ON-CAPTURE-REFUSE (user ruling 2026-10-20, "refuse by name").
+"""A seeded run cannot be captured: SEED-ON-CAPTURE-REFUSE.
 
 WHAT A SEED IS. ``wavefield_injections=[PlaneWaveInjection(...)]`` starts the forward run from a
 known wave field (a cosine, a travelling plane wave, an elastic eigenmode) instead of from rest.
@@ -37,7 +37,7 @@ rule is "honour or refuse"; honouring the seed in these loops is a separate futu
 combination is refused by name.
 
 Each case below is a combination measured on the base (017c6d0) to return normally with the
-seed dropped (evidence_SEED_ON_CAPTURE_REFUSE/README.md). On the base each check is red with
+seed dropped. On the base each check is red with
 "DID NOT RAISE". The engines that never accept a seed (acoustic, acoustic_vd: no such channel;
 elastic TTI: refuses the channel and both captures) are not listed: there is nothing to drop.
 """
@@ -203,7 +203,7 @@ def test_elastic_refuses_a_seed_with_a_capture(route, vti, tmp_path):
 #     refusal (on 017c6d0 / 7791d9a the checkpoint route returned with the seed silently dropped,
 #     because that branch returns before the kind is read);
 #   * elastic kind='plane_wave' -> the engine's own "not supported by the elastic engine" refusal,
-#     which names the two kinds it can seed (ELASTIC-PLANEWAVE-REFUSE, user ruling A 2026-10-21).
+#     which names the two kinds it can seed.
 _SM_MAKERS = {'telegrapher': lambda: _telegrapher(True), 'iso': lambda: _elastic(False),
               'vti': lambda: _elastic(True)}
 _SM_NAMES = {'telegrapher': 'TelegrapherDevito', 'iso': 'ElasticDevito', 'vti': 'ElasticVTIDevito'}
@@ -228,7 +228,7 @@ def test_standing_mode_with_a_capture_gets_the_maxwell_only_refusal(route, engin
 @pytest.mark.parametrize("route", ['checkpoint', 'boundary'])
 def test_elastic_plane_wave_with_a_capture_names_the_seedable_kinds(route, vti, tmp_path):
     """Elastic kind='plane_wave' + a capture: the engine's own plane_wave refusal comes first
-    (ELASTIC-PLANEWAVE-REFUSE, user ruling A 2026-10-21) and names the kinds the elastic seeder
+    and names the kinds the elastic seeder
     can use ('eigenmode', 'cosine'). Red on aeb4606: the capture refusal's message instead."""
     sol, src = _elastic(vti)
     seed = PlaneWaveInjection(component='vz', k=(2 * np.pi / 80.0, 0.0, 0.0), kind='plane_wave',

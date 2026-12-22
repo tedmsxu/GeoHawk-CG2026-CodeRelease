@@ -316,8 +316,7 @@ def validate_simulation_inputs(grid: Grid, materials: MaterialGrid,
     stations already in the placement frame (first node of the padded grid at 0 m): it is the
     origin of the grid the caller built. The lower bound is then the edge of the model's first
     cell, half a cell before its first node (``model_origin - grid.origin - h/2`` in that frame),
-    the span of the shared refusal common.forward_utils.refuse_stations_outside_the_model (user
-    ruling B1b); the upper bound stays first node + (n - 1) * spacing of the padded grid, beyond the
+    the span of the shared refusal common.forward_utils.refuse_stations_outside_the_model; the upper bound stays first node + (n - 1) * spacing of the padded grid, beyond the
     grid, so the grid check decides there. None: grid and stations share one absolute
     frame, bounds [origin, origin + (n - 1) * spacing]. Sources and receivers are not part of
     the origin comparison: their coordinates are absolute (GRID_ORIGIN_ABSOLUTE)."""
@@ -357,7 +356,7 @@ def validate_simulation_inputs(grid: Grid, materials: MaterialGrid,
 
     # GRID_ORIGIN_ABSOLUTE: the bounds in the stations' frame (see the docstring). The model's first node
     # there is model_origin - grid.origin (= width h on a padded '-' face; the old '+'-sign padded origin
-    # gave the same number, so the upper bound is unchanged). B1b (user ruling 2026-10-21): with the engine's call the lower bound is the model's first CELL edge,
+    # gave the same number, so the upper bound is unchanged). B1b: with the engine's call the lower bound is the model's first CELL edge,
     # half a cell before its first node, the same span the shared refusal refuse_stations_outside_the_model
     # uses -- so this check no longer refuses (as it did by accident before) a station in that half cell.
     _node0 = (tuple(float(grid.origin[i]) for i in range(3)) if model_origin is None else
@@ -487,8 +486,7 @@ def correct_receiver_time_registration(data):
     ``raw[i] = p^(i+1)`` and transforming it introduces a spurious ``exp(+i w dt)`` in
     the data while leaving any Jacobian untouched. Measured 2026-08-14: the
     level-indexed reading beats the offset one by a factor 4e4 when checked against the
-    on-the-fly DFT channel at the same cell (GPR_FWI_WORKSPACE/
-    jacobian_onthefly_dft_acoustic, gate G0).
+    on-the-fly DFT channel at the same cell.
 
     The one thing this does lose is the LAST level, ``p^nt``: ``out[0]`` is zeroed and
     everything shifts up. That is why the channel and the transformed trace agree only
@@ -556,10 +554,9 @@ def acoustic_cpml_axis_arrays(active_shape, active_spacing, labels, pml_width, p
     """The CPML coefficient arrays (kappa, b, c) of every ACTIVE axis, at the node and at the
     half-shifted positions: ``{axis_label: {'node': (kappa, b, c), 'half': (kappa, b, c)}}``.
 
-    WHY THIS IS A FUNCTION OF ITS OWN (O67, 2026-09-06). The absorbing layer's recursion
+    WHY THIS IS A FUNCTION OF ITS OWN. The absorbing layer's recursion
     coefficient ``b`` is what the frequency-domain Jacobian needs to weight the layer cells that
-    copy the model's outermost ring (the discrete coordinate stretch is ``(z - b)/(b (z - 1))``,
-    derivation in ``GPR_FWI_WORKSPACE/o67_ring/O67_RING_DERIVATIVE.tex``). The engine's
+    copy the model's outermost ring (the discrete coordinate stretch is ``(z - b)/(b (z - 1))``). The engine's
     workspace used to compute these arrays inline; the Jacobian builder must use the SAME
     arrays -- a second copy of the call would silently drift from the absorber actually
     marched -- so the computation lives here and both call it. Behaviour of the workspace is
@@ -579,7 +576,7 @@ def acoustic_cpml_axis_arrays(active_shape, active_spacing, labels, pml_width, p
                 f'{ax}-' in pml_faces, f'{ax}+' in pml_faces,
                 v_max, dt, power, R0, shift=shift,
                 kappa_max=kmax, kappa_power=kp, a_max=amax, n=a_n)
-        # O137: freeze the unpaired '+' staggered sample (A_w at N-1/2) on every axis -- this
+        # freeze the unpaired '+' staggered sample (A_w at N-1/2) on every axis -- this
         # engine has no image faces, so every '+' face is a PML or a bare face.
         out[ax]['half'] = pin_unpaired_plus_sample(*out[ax]['half'])
     return out
@@ -672,7 +669,7 @@ def build_acoustic_cpml_workspace(dFD: dict, grid: Grid, materials: MaterialGrid
     mpi_print("Computing 1D acoustic CPML arrays...")
     pml_params = dFD.get('pml_params')
     # The damping is sized from the fastest wave INSIDE THE ABSORBING LAYER, not in the whole
-    # model (CPML_LAYER_VELOCITY, user ruling 2026-10-19). The layer is a copy of the model's
+    # model. The layer is a copy of the model's
     # outer ring, and only there does the damping act; a fast target deep inside the model must
     # not change it, or a run with the target and one without would have different absorbers
     # and their difference would carry a boundary-reflection residue. The time-step limit
@@ -686,7 +683,7 @@ def build_acoustic_cpml_workspace(dFD: dict, grid: Grid, materials: MaterialGrid
     bco = {ax: {} for ax in labels}
     cco = {ax: {} for ax in labels}
     # The coefficient arrays come from ONE function shared with the frequency-domain
-    # Jacobian builder (O67, 2026-09-06): the Jacobian's absorbing-layer weight is formed from
+    # Jacobian builder: the Jacobian's absorbing-layer weight is formed from
     # these same b arrays, and two hand-copied call sites would drift apart silently -- the
     # weight would then belong to an absorber the engine no longer marches.
     arrays = acoustic_cpml_axis_arrays(active_shape, active_spacing, labels, pml_width,
@@ -817,7 +814,7 @@ def acoustic_forward_eqs_type2(ws, stored_pw=False):
     Inc per memory variable on ITS OWN axis' middle-form Inc regions (T3+T4). The
     gradient intermediate A -- and P under ``stored_pw`` -- stay double-buffered
     TimeFunctions: they are stencil-read by the next pass (the measured
-    split-Laplacian hazard, the acoustic analogue of Maxwell's E/H ruling)."""
+    split-Laplacian hazard, the acoustic analogue of Maxwell's E/H update rule)."""
     p, A = ws['p'], ws['A']
     vel2, dt2 = ws['vel2'], ws['dt2']
     kinv, bco, cco = ws['kinv'], ws['bco'], ws['cco']
@@ -910,7 +907,7 @@ def acoustic_forward_eqs(ws, stored_pw=False, extra_rhs=None):
     for sd in pml_sds:                           # Phi memory, PML subdomains only
         ax = labels[sd.axis]
         eqs.append(Eq(phi[ax].forward, bco[ax]['half'] * phi[ax] + cco[ax]['half'] * dp[ax], subdomain=sd))
-    for ax in labels:                            # interior: gradient x 1/kappa_half (O137)
+    for ax in labels:                            # interior: gradient x 1/kappa_half
         # kinv_half == 1.0 everywhere in the interior EXCEPT at the pinned unpaired '+' sample
         # (N-1/2, see devito_utils.pin_unpaired_plus_sample), which lies in this subdomain when
         # the '+' face is BARE; x*1.0 is exact, so the product is bitwise the plain gradient

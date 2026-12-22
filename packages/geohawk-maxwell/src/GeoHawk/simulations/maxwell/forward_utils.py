@@ -286,7 +286,7 @@ def validate_simulation_inputs(
         placement frame (first node of the padded grid at 0 m): the origin of the grid the caller
         built. The lower bound is then the edge of the model's first cell, half a cell before its
         first node (``model_origin - grid.origin - h/2`` in that frame), the span of the shared
-        refusal ``common.forward_utils.refuse_stations_outside_the_model`` (user ruling B1b); the
+        refusal ``common.forward_utils.refuse_stations_outside_the_model``; the
         upper bound stays first node + (n - 1) * spacing of the padded grid, beyond the grid, so the
         grid check decides there. None: ``grid`` and the stations are in the same absolute frame,
         bounds [origin, origin + (n-1) h].
@@ -396,7 +396,7 @@ def validate_simulation_inputs(
     # ---------------------------------------------------------
     # GRID_ORIGIN_ABSOLUTE: the bounds in the stations' frame (see the docstring). The model's first node
     # there is model_origin - grid.origin (= width h on a padded '-' face; the old '+'-sign padded origin
-    # gave the same number, so the upper bound is unchanged). B1b (user ruling 2026-10-21): with the engine's call the lower bound is the model's first CELL edge,
+    # gave the same number, so the upper bound is unchanged). B1b: with the engine's call the lower bound is the model's first CELL edge,
     # half a cell before its first node, the same span the shared refusal refuse_stations_outside_the_model
     # uses -- so this check no longer refuses (as it did by accident before) a station in that half cell.
     _node0 = (tuple(float(grid.origin[i]) for i in range(3)) if model_origin is None else
@@ -604,7 +604,7 @@ def sponge_sigma_shifted(grid, materials, width, faces, power, R0, shift):
     conductivity and letting Devito interpolate it onto every staggered field (the earlier
     implementation, since removed) made sigma_e (E-points) and sigma_m (H-points) come from
     the same NODE samples -> on a graded profile the discrete match degrades, giving a high
-    reflection floor (~25 dB worse than CPML; see CPML_claude2_boundary_tests.md §3LS).
+    reflection floor (~25 dB worse than CPML).
     Here each component gets sigma sampled at its own location. The grid/materials passed in
     are ALREADY padded by the dispatcher, so the layer is the outer ``width`` cells.
     """
@@ -942,14 +942,14 @@ def build_maxwell_cpml_setup(dFD, grid, materials, sim_dtype, *, layout,
     pml_params = dFD.get('pml_params')
     # c = 1/sqrt(mu*eps), so the fastest wave in the layer has the SMALLEST mu*eps there.
     # Sized from the fastest wave INSIDE THE ABSORBING LAYER, not in the whole model
-    # (CPML_LAYER_VELOCITY, user ruling 2026-10-19; see common.forward_utils.layer_max): the
+    # (CPML_LAYER_VELOCITY; see common.forward_utils.layer_max): the
     # layer is a copy of the model's outer ring and the damping acts only there, so a fast
     # target deep inside the model must leave it -- and every damping coefficient -- unchanged.
     # Computed on the GLOBAL numpy array (the same on every MPI rank). The time-step limit
     # still uses the whole model's maximum.
     min_mu_eps = layer_min(_as_numpy(materials.mu * materials.epsilon), pml_width, pml_faces)
     c_max = 1.0 / math.sqrt(min_mu_eps)
-    # How strongly the absorbing layer damps the wave (O140, 2026-10-07).
+    # How strongly the absorbing layer damps the wave.
     # In short: eps_bg = eps0 makes the damping depend on the fastest wave speed only, as in
     # the acoustic and elastic engines. The details:
     # The layer's damping rate is d = sigma / eps0 (the builder below divides by the
@@ -968,7 +968,6 @@ def build_maxwell_cpml_setup(dFD, grid, materials, sim_dtype, *, layout,
     # a change of material, and part of the wave bounces off it. Measured (2-D TM,
     # eps_r = 9, layer 10 cells, R_0 = 1e-5, against a large-domain truth): reflection
     # 3.87e-4 with min(eps), 2.46e-5 with eps0.
-    # Evidence: GPR_FWI_WORKSPACE/evidence_O140/.
     #
     # Why ONE c_max over all the LAYER cells (the fastest speed anywhere in the absorbing
     # layer, every face together) rather than one per face: a face in slower material (soil
@@ -978,7 +977,6 @@ def build_maxwell_cpml_setup(dFD, grid, materials, sim_dtype, *, layout,
     # The 2026-07-13 study measured an air/soil model (layer 8 cells,
     # R_0 = 1e-5) at ~1e-5 of peak with this choice, and a per-face "impedance-matched"
     # variant 5-10x worse -- the same lesson as above: too steep a profile reflects.
-    # Study: GPR_FWI_WORKSPACE/test_devito_Maxwell_PML_layered_calibration/.
     eps_bg = 8.8541878128e-12
 
 
@@ -1004,7 +1002,7 @@ def build_maxwell_cpml_setup(dFD, grid, materials, sim_dtype, *, layout,
             n_ax, pml_width, sp_ax, f'{lab}-' in pml_faces, f'{lab}+' in pml_faces,
             c_max, eps_bg, dt, pml_params.power, pml_params.R_0, pml_params.a_max, pml_params.n,
             shift=0.5, kappa_max=pml_params.kappa_max, kappa_power=pml_params.kappa_power)
-        # O137: freeze the unpaired '+' H sample (N-1/2) -- no image faces in this engine
+        # freeze the unpaired '+' H sample (N-1/2) -- no image faces in this engine
         # (a PEC face is a painted conductive shell INSIDE the grid; the grid's outer '+' edge
         # beyond it is bare).
         k_HALF, b_HALF, c_HALF = pin_unpaired_plus_sample(k_HALF, b_HALF, c_HALF)
@@ -1030,7 +1028,7 @@ def _o129_rank_split_guard(eqs):
     """Refuse a parallel (MPI) split of the grid that puts absorbing-layer cells within the reach of
     the stencil from the boundary between two processes; such a split would give a wrong layer.
     Called by every Maxwell field-equation builder, so every operator built from them (forward,
-    checkpoint, adjoint, Born) is covered. (O129)"""
+    checkpoint, adjoint, Born) is covered."""
     from GeoHawk.simulations.devito_utils import check_pml_layers_rank_split
     if eqs:
         check_pml_layers_rank_split(eqs[0].lhs.function.grid, eqs)
@@ -1140,7 +1138,7 @@ def cpml_type1_field_eqs(E, H, psi_e, psi_h, Ce_a, Ce_b, Ch_b,
         return expr + extra_rhs[key] if key in extra_rhs else expr
 
     # --- H-Field Update ---
-    # (1) psi_h recursions on the overlapping PML slabs (identical to claude).
+    # (1) psi_h recursions on the overlapping PML slabs.
     for sd in pml_sds:
         if sd.axis == 0:
             eqs += [Eq(psi_hy['x'], b_coeffs['x']['H']*psi_hy['x'] + c_coeffs['x']['H']*_d(Ez,'x'), subdomain=sd),
@@ -1192,7 +1190,7 @@ def cpml_type1_field_eqs(E, H, psi_e, psi_h, Ce_a, Ce_b, Ch_b,
 
 
 # The Hilbert-source DIRECTION DECOMPOSITION (build_hilbert_field_set, build_direction_receivers)
-# lives in maxwell/direction_separation.py (MAXWELL-HILBERT-SPLIT, user ruling 2026-10-21).
+# lives in maxwell/direction_separation.py.
 
 
 def cpml_type1_tm_field_eqs(Ew, Hj, Hk, psi_ej, psi_ek, psi_hj, psi_hk,
@@ -1768,7 +1766,7 @@ def build_maxwell_cpml_workspace_type3(dFD, grid, materials, sim_dtype):
     # given the single-slot treatment. It has now (build_hilbert_field_set takes time_buffer), so
     # the refusal is retired rather than deleted quietly: the channel is a hard prerequisite of
     # the alias flip -- an alias may only move when the new target supports EVERY channel the
-    # previous one did (user ruling 2026-09-29, item 18).
+    # previous one did.
 
     cs = build_maxwell_cpml_setup(dFD, grid, materials, sim_dtype, layout='slab')
     devito_grid = cs['devito_grid']
@@ -2006,7 +2004,7 @@ def build_maxwell_cpml_workspace(dFD, grid, materials, sim_dtype, variant='type0
 
 
 # ===========================================================================
-# Shared with the inversion layer (O26, 2026-09-03)
+# Shared with the inversion layer
 # ===========================================================================
 # These three live HERE, not in the time-domain Jacobian module, because both the explicit
 # instrument and the wavefield-sync gradient propagator need the very same sign and the
@@ -2126,7 +2124,6 @@ def warn_decimated_lossy(bw, sigma, epsilon, nt, dt):
     over-states the growth in the low-loss regime -- by four orders of magnitude at sigma*T/eps=40,
     where it predicts 52 and the dense-band reconstruction actually returns 3.3e-3. Over-stating is
     the safe direction for this guard; do not read the number as a prediction of accuracy.
-    Derivation and the full table: GPR_FWI_WORKSPACE/jacobian_time_maxwell/maxwell_time_jacobian_3d.pdf, Sec. 7.
 
     NOT a refusal, deliberately. ``sigma != 0`` already requires ``allow_lossy=True``, so the
     uninformed case is covered; and the design rule is "decimate only in the lossless or WEAKLY
@@ -2157,7 +2154,7 @@ def warn_decimated_lossy(bw, sigma, epsilon, nt, dt):
 
 
 # ------------------------------------------------------------------------------------------
-# Initial state of E AND H (MAXWELL_EH_PRELOAD, user ruling 2026-10-20).
+# Initial state of E AND H.
 #
 # The Yee leapfrog keeps the six field components at different places and different times:
 # E at whole steps (t = 0, dt, 2 dt, ...), H half a step earlier (t = -dt/2, dt/2, ...), and

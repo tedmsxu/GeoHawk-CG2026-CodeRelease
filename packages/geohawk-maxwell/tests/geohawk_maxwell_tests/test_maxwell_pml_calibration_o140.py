@@ -31,7 +31,7 @@ extra factor eps_bg / eps0. Until O140 the Maxwell engine passed eps_bg = min(ep
 with an air layer that is eps0 and nothing happens; in an all-soil model (relative permittivity
 eps_r = 9, say) the damping was 9 times stronger than asked for. On a grid a damping profile
 that rises too steeply is itself seen as a change of material and reflects part of the wave:
-measured 3.87e-4 instead of 2.46e-5 (evidence_O140). Since O140 eps_bg = eps0, as in the acoustic
+measured 3.87e-4 instead of 2.46e-5. Since O140 eps_bg = eps0, as in the acoustic
 and elastic engines.
 
 Three gates:
@@ -77,7 +77,7 @@ def _expected(eng, pml, eps_bg, shift):
                                     pml.n, shift=shift, kappa_max=pml.kappa_max,
                                     kappa_power=pml.kappa_power)
     # The magnetic (half-cell, shift 0.5) samples: the engine freezes the one sample that sits
-    # outside the last electric node on each '+' face (O137), so the expectation does the same.
+    # outside the last electric node on each '+' face, so the expectation does the same.
     return pin_unpaired_plus_sample(*arrays) if shift == 0.5 else arrays
 
 

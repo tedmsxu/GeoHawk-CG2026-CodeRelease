@@ -54,7 +54,7 @@ EPS0, MU0 = 8.8541878128e-12, 1.25663706212e-6
 N, NT = 21, 10
 DX = 0.05
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate
@@ -227,7 +227,7 @@ SEED_SHAPES = {                      # (seed_levels?, n_comp, *model zone) -- se
 }
 
 
-# O66: only these parameter cases advance a three-dimensional wavefield (refused by the guard in O66 run 3); the rest stay local.
+# only these parameter cases advance a three-dimensional wavefield (refused by the guard in O66 run 3); the rest stay local.
 @pytest.mark.parametrize("engine", conformance_params(
     [pytest.param(e, marks=_cluster_only) if e in {'maxwell'} else e for e in sorted(ENGINES)], ENGINE_OF))
 def test_the_seed_stores_the_model_zone_and_no_pml(engine, tmp_path):

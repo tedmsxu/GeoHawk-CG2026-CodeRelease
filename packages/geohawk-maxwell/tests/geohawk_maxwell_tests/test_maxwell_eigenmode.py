@@ -58,7 +58,7 @@ from GeoHawk.testing.vti_reference import dispersion as DISP                    
 EPS0, MU0 = 8.8541878128e-12, 1.25663706212e-6
 C0 = 1.0 / np.sqrt(EPS0 * MU0)
 
-# O66 second layer (user order 2026-09-04; architect ruling, spec DFT_JACOBIAN_TAYLOR_GATES v2.00): the checks
+# The checks
 # in this file marked @_cluster_only (or given the mark per parameter case) advance a three-dimensional
 # wavefield. Each was refused by the run-time guard in O66 run 3 (o66/run3_41d00f5_1707, 3d_needs_marker.txt:
 # 147 checks in 34 files), so they are measured on the cluster; the mark and the guard share one predicate
